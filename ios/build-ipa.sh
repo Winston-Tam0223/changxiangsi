@@ -16,12 +16,19 @@ if ! xcode-select -p >/dev/null 2>&1; then
 fi
 
 echo "==> 检查 XcodeGen"
+# 优先使用源码安装到 ~/.local/bin 的 xcodegen
+if [ -x "$HOME/.local/bin/xcodegen" ]; then
+  export PATH="$HOME/.local/bin:$PATH"
+fi
 if ! command -v xcodegen >/dev/null 2>&1; then
-  echo "未找到 xcodegen，尝试用 Homebrew 安装（需要 brew）..."
+  echo "未找到 xcodegen。"
   if command -v brew >/dev/null 2>&1; then
+    echo "尝试用 Homebrew 安装..."
     brew install xcodegen
   else
-    echo "没有 Homebrew。请先安装：https://brew.sh ，或手动安装 XcodeGen：https://github.com/yonaskolb/XcodeGen"
+    echo "没有 Homebrew（Intel 黑苹果常见）。改用源码安装，执行："
+    echo "  bash install-xcodegen-source.sh"
+    echo "安装后按提示 export PATH，再重新运行本脚本。"
     exit 1
   fi
 fi
