@@ -12,10 +12,10 @@ enum Theme {
     static let bg2 = Color(hex: 0x0C2519)
     static let bgEnd = Color(hex: 0x0A2116)
 
-    // 旧引用兼容别名（视频参数：玻璃填充约 54%，模糊约 22px）
+    // 旧引用兼容别名（视频参数：玻璃填充约 54%，模糊约 22–28px）
     static let bg = Color(hex: 0x081A12)
-    static let card = Color(hex: 0x102A1E).opacity(0.58)
-    static let cardBorder = Color(hex: 0x78D2AA).opacity(0.16)
+    static let card = Color(hex: 0x14281F).opacity(0.56)
+    static let cardBorder = Color(hex: 0x9AD8BE).opacity(0.18)
     static let border = cardBorder
 
     // 主色
@@ -44,22 +44,39 @@ enum Theme {
     static let info = Color(hex: 0x78AAFF)
 
     // 玻璃 / 边框（低透明度深色填充 + 背景模糊，让底层色彩透出）
-    static let glass = Color(hex: 0x0C2017).opacity(0.54)
-    static let glassHi = Color(hex: 0x0E241B).opacity(0.66)
-    static let fieldBg = Color(hex: 0x0A1F16).opacity(0.55)
-    static let fieldFocusBg = Color(hex: 0x0C2218).opacity(0.72)
-    static let accentLine = Color(hex: 0x78D2AA).opacity(0.16)
-    static let accentSoft = Color(hex: 0x34C17E).opacity(0.14)
+    static let glass = Color(hex: 0x14281F).opacity(0.50)
+    static let glassHi = Color(hex: 0x12261D).opacity(0.64)
+    static let fieldBg = Color(hex: 0x0E2119).opacity(0.55)
+    static let fieldFocusBg = Color(hex: 0x102A1E).opacity(0.72)
+    static let accentLine = Color(hex: 0x9AD8BE).opacity(0.18)
+    static let accentSoft = Color(hex: 0x34C17E).opacity(0.16)
     static let accentGlow = Color(hex: 0x34C17E).opacity(0.35)
     static let gold = Color(hex: 0xF5C04A)
 
-    /// 1px 边缘高光：顶部更亮、向下衰减（视频：上沿 15% 内描边）
+    /// 卡片玻璃渐变填充（上略亮，模拟顶部受光）
+    static let glassGradient = LinearGradient(
+        colors: [Color(hex: 0x1A2E25).opacity(0.52),
+                 Color(hex: 0x0C1A14).opacity(0.44)],
+        startPoint: .top, endPoint: .bottom)
+
+    /// 底部悬浮栏渐变
+    static let tabBarGradient = LinearGradient(
+        colors: [Color(hex: 0x1B2D26).opacity(0.66),
+                 Color(hex: 0x0B1712).opacity(0.60)],
+        startPoint: .top, endPoint: .bottom)
+
+    /// 1px 边缘高光：顶部更亮、向下衰减（视频：上沿内描边）
     static let edgeStroke = LinearGradient(
         colors: [
-            Color.white.opacity(0.16),
-            Color(hex: 0x78D2AA).opacity(0.10),
-            Color(hex: 0x78D2AA).opacity(0.04)
+            Color.white.opacity(0.22),
+            Color(hex: 0x9AD8BE).opacity(0.12),
+            Color(hex: 0x9AD8BE).opacity(0.05)
         ],
+        startPoint: .top, endPoint: .bottom)
+
+    /// 卡片顶部内高光
+    static let topSheen = LinearGradient(
+        colors: [Color.white.opacity(0.08), .clear],
         startPoint: .top, endPoint: .bottom)
 
     /// 底部 TabBar 深色毛玻璃外观
@@ -136,19 +153,23 @@ struct AppBackground: View {
                     colors: [Theme.bg0, Theme.bg1, Theme.bgEnd],
                     startPoint: .topLeading, endPoint: .bottomTrailing)
 
-                // 三团径向光晕
+                // 三团径向光晕（加强，给玻璃提供可透出的色彩）
                 RadialGradient(
-                    colors: [Color(hex: 0x34C17E).opacity(0.15), .clear],
+                    colors: [Color(hex: 0x34C17E).opacity(0.22), .clear],
                     center: UnitPoint(x: 0.12, y: -0.08),
-                    startRadius: 0, endRadius: 560)
+                    startRadius: 0, endRadius: 580)
                 RadialGradient(
-                    colors: [Color(hex: 0x46C88C).opacity(0.10), .clear],
+                    colors: [Color(hex: 0x46C88C).opacity(0.15), .clear],
                     center: UnitPoint(x: 1.08, y: 0.08),
-                    startRadius: 0, endRadius: 480)
+                    startRadius: 0, endRadius: 500)
                 RadialGradient(
-                    colors: [Color(hex: 0x1E7854).opacity(0.13), .clear],
+                    colors: [Color(hex: 0x1E7854).opacity(0.20), .clear],
                     center: UnitPoint(x: 0.5, y: 1.18),
-                    startRadius: 0, endRadius: 620)
+                    startRadius: 0, endRadius: 640)
+                RadialGradient(
+                    colors: [Color(hex: 0xF5C04A).opacity(0.05), .clear],
+                    center: UnitPoint(x: 0.9, y: 0.34),
+                    startRadius: 0, endRadius: 320)
 
                 // 网格（56px，径向遮罩）
                 GridLines()
@@ -187,7 +208,7 @@ private struct GridLines: View {
                 path.addLine(to: CGPoint(x: size.width, y: y))
                 y += step
             }
-            context.stroke(path, with: .color(Color(hex: 0x8CDCB4).opacity(0.05)), lineWidth: 1)
+            context.stroke(path, with: .color(Color(hex: 0x8CDCB4).opacity(0.07)), lineWidth: 1)
         }
     }
 }
@@ -228,14 +249,19 @@ struct GlassCardModifier: ViewModifier {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: radius)
-                    .fill(Theme.glass)
+                    .fill(Theme.glassGradient)
                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius)
                     .stroke(Theme.edgeStroke, lineWidth: 1)
             )
-            .shadow(color: shadow ? Theme.shadowMd : .clear, radius: 20, x: 0, y: 14)
+            .overlay(
+                RoundedRectangle(cornerRadius: radius)
+                    .fill(Theme.topSheen)
+                    .allowsHitTesting(false)
+            )
+            .shadow(color: shadow ? Theme.shadowMd : .clear, radius: 22, x: 0, y: 16)
     }
 }
 

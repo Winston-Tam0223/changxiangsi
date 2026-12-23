@@ -63,23 +63,29 @@ struct HomeView: View {
     }
 
     private func taskCard(_ t: TaskItem) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let started: Bool = {
+            guard let iso = t.targetBeijingTime,
+                  let d = BJTime.date(from: iso) else { return false }
+            return d <= now
+        }()
+        return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(t.name)
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.text)
                 Spacer()
-                if let iso = t.targetBeijingTime,
-                   let d = BJTime.date(from: iso), d <= now {
+                if started {
                     Badge(text: L("started"), color: Theme.warn)
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(L("targetTime"))\(BJTime.display(t.targetBeijingTime))")
                     .font(.system(size: 12)).foregroundStyle(Theme.sub)
-                Text(Countdown.text(for: t.targetBeijingTime, now: now))
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundStyle(Theme.primary)
+                if !started {
+                    Text(Countdown.text(for: t.targetBeijingTime, now: now))
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                        .foregroundStyle(Theme.primary)
+                }
             }
         }
         .card()
