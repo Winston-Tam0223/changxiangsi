@@ -1,0 +1,70 @@
+name: Build Native SwiftUI IPA
+
+# 真正的原生 SwiftUI 工程（ios/ 目录），无 WebView。
+# 仅在 ios-native 分支推送或手动触发；产出未签名 IPA，可用全能签等工具重签安装。
+on:
+  push:
+    branches: [ios-native]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/build-ios-native.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    env:
+      PROJECT: ios/ChangXiangSi.xcodeproj
+      SCHEME: ChangXiangSi
+      APP_NAME: ChangXiangSi
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned, device SDK)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ChangXiangSi.xcodeproj \
+            -scheme ChangXiangSi \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Locate .app
+        id: app
+        run: |
+          APP_PATH=$(find ios/build/Build/Products -maxdepth 2 -type d -name "${APP_NAME}.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then echo "::error::${APP_NAME}.app not found"; exit 1; fi
+          echo "path=$APP_PATH" >> "$GITHUB_OUTPUT"
+          echo "Found $APP_PATH"
+
+      - name: Package IPA (Payload)
+        run: |
+          rm -rf Payload && mkdir -p Payload
+          cp -R "${{ steps.app.outputs.path }}" Payload/
+          zip -qry ChangXiangSi-native-unsigned.ipa Payload
+          ls -lh ChangXiangSi-native-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChangXiangSi-native-ipa
+          path: ChangXiangSi-native-unsigned.ipa
+          if-no-files-found: error

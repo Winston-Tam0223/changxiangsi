@@ -1,0 +1,163 @@
+import SwiftUI
+
+struct LoginView: View {
+    @EnvironmentObject var auth: AuthStore
+    @ObservedObject var lang = LanguageManager.shared
+
+    @State private var email = ""
+    @State private var password = ""
+    @State private var remember = false
+    @State private var loading = false
+    @State private var errorMsg: String?
+    @State private var countdown: Int?
+    @State private var showForgot = false
+
+    var body: some View {
+        ZStack {
+            Theme.bg.ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 22) {
+                    VStack(spacing: 12) {
+                        Image("Logo")
+                            .resizable().frame(width: 84, height: 84)
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                            .shadow(color: Theme.primary.opacity(0.35), radius: 18)
+                        Text(L("brand"))
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundStyle(Theme.text)
+                        Text(L("loginSub"))
+                            .font(.system(size: 14))
+                            .foregroundStyle(Theme.muted)
+                    }
+                    .padding(.top, 34)
+
+                    VStack(spacing: 14) {
+                        Field(icon: "envelope", placeholder: L("emailPh"), text: $email, keyboard: .emailAddress)
+                        Field(icon: "lock", placeholder: L("pwdPh"), text: $password, isSecure: true)
+
+                        HStack {
+                            Button {
+                                remember.toggle()
+                            } label: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: remember ? "checkmark.square.fill" : "square")
+                                        .foregroundStyle(remember ? Theme.primary : Theme.muted)
+                                    Text(L("rememberMe")).font(.system(size: 13))
+                                        .foregroundStyle(Theme.muted)
+                                }
+                            }
+                            Spacer()
+                            Button(L("forgotPwd")) { showForgot = true }
+                                .font(.system(size: 13))
+                                .foregroundStyle(Theme.primary)
+                        }
+
+                        if let errorMsg {
+                            Text(errorMsg)
+                                .font(.system(size: 13))
+                                .foregroundStyle(Theme.danger)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+
+                        PrimaryButton(title: loading ? L("loggingIn") : L("loginBtn"),
+                                      loading: loading) {
+                            Task { await doLogin() }
+                        }
+                    }
+                    .card()
+
+                    // 底部功能信息条（与网页一致）
+                    HStack(spacing: 8) {
+                        infoChip("shield.checkered", L("secureLogin"), L("secureLoginTip"))
+                        infoChip("clock.badge.checkmark", L("timePublish"), L("timePublish"))
+                        infoChip("cpu", L("smartSystem"), L("smartSystemTip"))
+                    }
+                    .padding(.bottom, 24)
+
+                    Text(L("leakWarn"))
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.muted.opacity(0.7))
+                }
+                .padding(.horizontal, 22)
+            }
+
+            if countdown != nil { successOverlay }
+        }
+        .alert(L("forgotPwd"), isPresented: $showForgot) {
+            Button(L("save"), role: .cancel) {}
+        } message: {
+            Text(lang.current == "en"
+                 ? "Please contact an administrator to reset your password."
+                 : "请联系管理员在「用户管理」中重置密码。")
+        }
+        .onAppear {
+            if email.isEmpty, let e = auth.savedEmail { email = e }
+            if password.isEmpty, let p = auth.savedPassword { password = p }
+            remember = auth.remember
+        }
+    }
+
+    private func infoChip(_ icon: String, _ title: String, _ sub: String) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Theme.primary)
+            Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text)
+            Text(sub).font(.system(size: 10)).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center).lineLimit(2)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.border, lineWidth: 1))
+    }
+
+    private var successOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.55).ignoresSafeArea()
+            VStack(spacing: 16) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 56)).foregroundStyle(Theme.primary)
+                Text(String(format: L("loginSuccessWelcome"),
+                           auth.pendingUser?.name ?? auth.pendingUser?.email ?? ""))
+                    .font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.text)
+                Text(L("loginSuccessTip")).font(.system(size: 14)).foregroundStyle(Theme.muted)
+                if let c = countdown {
+                    Text(String(format: L("enterHomeIn"), c))
+                        .font(.system(size: 13)).foregroundStyle(Theme.primary)
+                }
+            }
+            .padding(30)
+            .background(Theme.card)
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.border))
+        }
+    }
+
+    private func doLogin() async {
+        errorMsg = nil
+        guard !email.trimmingCharacters(in: .whitespaces).isEmpty,
+              !password.isEmpty else {
+            errorMsg = L("emailPwdRequired"); return
+        }
+        loading = true
+        defer { loading = false }
+        do {
+            try await auth.login(email: email.trimmingCharacters(in: .whitespaces),
+                                 password: password, remember: remember)
+            countdown = 3
+            for i in stride(from: 3, through: 1, by: -1) {
+                countdown = i
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+            countdown = nil
+            auth.confirmEnter()
+        } catch let e as APIError {
+            if e.status == 403 { errorMsg = L("errDisabled") }
+            else if e.status == 401 { errorMsg = L("errBadCred") }
+            else if e.status == nil { errorMsg = L("errConn") }
+            else { errorMsg = e.message }
+        } catch {
+            errorMsg = L("loginFailed")
+        }
+    }
+}
