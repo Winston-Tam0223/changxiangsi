@@ -16,9 +16,9 @@ struct TaskAdminView: View {
     @State private var pendingDelete: TaskDraft?
 
     var body: some View {
-        NavigationStack {
+        ZStack {
             ZStack {
-                Theme.bg.ignoresSafeArea()
+                AppBackground()
                 ScrollView {
                     VStack(spacing: 14) {
                         Text(L("adminSub"))
@@ -50,14 +50,8 @@ struct TaskAdminView: View {
             }
             .navigationTitle(L("adminPanel"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { Task { await load() } } label: {
-                        Image(systemName: "arrow.clockwise").foregroundStyle(Theme.primary)
-                    }
-                }
-            }
-            .task { await load() }
+            .safeAreaInset(edge: .bottom) { AdminBottomNav() }
+                        .task { await load() }
             .alert(L("confirmDelTask"), isPresented: Binding(
                 get: { pendingDelete != nil },
                 set: { if !$0 { pendingDelete = nil } })) {

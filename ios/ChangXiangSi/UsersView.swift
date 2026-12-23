@@ -20,7 +20,7 @@ struct TextInputSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Theme.bg.ignoresSafeArea()
+                AppBackground()
                 VStack(spacing: 16) {
                     Field(placeholder: placeholder, text: $text, secure: secure)
                     PrimaryButton(title: L("save")) {
@@ -61,10 +61,9 @@ struct UsersView: View {
     @State private var confirm: (kind: ConfirmKind, user: AdminUser)?
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Theme.bg.ignoresSafeArea()
-                ScrollView {
+        ZStack {
+            AppBackground()
+            ScrollView {
                     VStack(spacing: 16) {
                         Text(L("userManageSub"))
                             .font(.system(size: 12)).foregroundStyle(Theme.sub)
@@ -85,9 +84,7 @@ struct UsersView: View {
             }
             .navigationTitle(L("userManage"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) {
-                Button { Task { await reload() } } label: { Image(systemName: "arrow.clockwise").foregroundStyle(Theme.primary) }
-            } }
+            .safeAreaInset(edge: .bottom) { AdminBottomNav() }
             .task { await reload() }
             .sheet(item: $renameTarget) { u in
                 TextInputSheet(title: L("setNameTitle"), placeholder: L("nameInputPh"),
@@ -113,7 +110,6 @@ struct UsersView: View {
                 Text(confirmMessage)
             }
             .overlay(alignment: .bottom) { if let toast { ToastView(message: toast) } }
-        }
     }
 
     // MARK: 创建账号
@@ -189,7 +185,7 @@ struct UsersView: View {
     private func visibleSheet(_ u: AdminUser) -> some View {
         NavigationStack {
             ZStack {
-                Theme.bg.ignoresSafeArea()
+                AppBackground()
                 VStack(alignment: .leading, spacing: 12) {
                     Text("\(L("setVtTitle"))\(u.email ?? "")")
                         .font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.text)

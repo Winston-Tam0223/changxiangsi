@@ -21,9 +21,9 @@ struct LoginLogsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        ZStack {
             ZStack {
-                Theme.bg.ignoresSafeArea()
+                AppBackground()
                 VStack(spacing: 0) {
                     // 筛选 + 操作
                     VStack(spacing: 10) {
@@ -76,10 +76,8 @@ struct LoginLogsView: View {
             }
             .navigationTitle(L("loginLogTitle"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) {
-                Button { Task { await load() } } label: { Image(systemName: "arrow.clockwise").foregroundStyle(Theme.primary) }
-            } }
-            .task { await load() }
+            .safeAreaInset(edge: .bottom) { AdminBottomNav() }
+                        .task { await load() }
             .onChange(of: filterEmail) { _ in buildCSV() }
             .onChange(of: logs) { _ in buildCSV() }
             .alert(L("confirmDeleteLog"), isPresented: Binding(
