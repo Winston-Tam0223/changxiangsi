@@ -1,6 +1,6 @@
 name: ChangXiangSi
 options:
-  bundleIdPrefix: com.changxiangsi
+  bundleIdPrefix: dev.rain3853
   deploymentTarget:
     iOS: "16.0"
   createIntermediateGroups: true
@@ -20,7 +20,7 @@ targets:
     type: application
     platform: iOS
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: com.changxiangsi.matchtime
+      PRODUCT_BUNDLE_IDENTIFIER: dev.rain3853.ursa3746
     sources:
       - path: ChangXiangSi
     info:

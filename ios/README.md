@@ -14,7 +14,7 @@
 
 - iOS 16+，Swift 5.9，零第三方依赖（无 CocoaPods / SPM 依赖）
 - XcodeGen 生成工程：`ios/project.yml`
-- Bundle ID：`com.changxiangsi.matchtime`
+- Bundle ID：`dev.rain3853.ursa3746`（与现有 Ad Hoc 描述文件 `profile.mobileprovision` 匹配；如需独立 App ID 可改回 `com.changxiangsi.matchtime` 并重建描述文件）
 - 网络：`APIClient`（Bearer 鉴权 + 401 refresh 重试一次）
 - 持久化：`UserDefaults`（token / refresh / 记住的账号）
 
