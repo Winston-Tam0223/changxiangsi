@@ -12,10 +12,10 @@ enum Theme {
     static let bg2 = Color(hex: 0x0C2519)
     static let bgEnd = Color(hex: 0x0A2116)
 
-    // 旧引用兼容别名
+    // 旧引用兼容别名（视频参数：玻璃填充约 54%，模糊约 22px）
     static let bg = Color(hex: 0x081A12)
-    static let card = Color(hex: 0x122E22).opacity(0.72)
-    static let cardBorder = Color(hex: 0x78D2AA).opacity(0.18)
+    static let card = Color(hex: 0x102A1E).opacity(0.58)
+    static let cardBorder = Color(hex: 0x78D2AA).opacity(0.16)
     static let border = cardBorder
 
     // 主色
@@ -43,15 +43,44 @@ enum Theme {
     static let warn = Color(hex: 0xE8C45A)
     static let info = Color(hex: 0x78AAFF)
 
-    // 玻璃 / 边框
-    static let glass = Color(hex: 0x0D231A).opacity(0.55)
-    static let glassHi = Color(hex: 0x122E22).opacity(0.72)
-    static let fieldBg = Color(hex: 0x091A12).opacity(0.62)
-    static let fieldFocusBg = Color(hex: 0x0C2218).opacity(0.78)
-    static let accentLine = Color(hex: 0x78D2AA).opacity(0.18)
+    // 玻璃 / 边框（低透明度深色填充 + 背景模糊，让底层色彩透出）
+    static let glass = Color(hex: 0x0C2017).opacity(0.54)
+    static let glassHi = Color(hex: 0x0E241B).opacity(0.66)
+    static let fieldBg = Color(hex: 0x0A1F16).opacity(0.55)
+    static let fieldFocusBg = Color(hex: 0x0C2218).opacity(0.72)
+    static let accentLine = Color(hex: 0x78D2AA).opacity(0.16)
     static let accentSoft = Color(hex: 0x34C17E).opacity(0.14)
     static let accentGlow = Color(hex: 0x34C17E).opacity(0.35)
     static let gold = Color(hex: 0xF5C04A)
+
+    /// 1px 边缘高光：顶部更亮、向下衰减（视频：上沿 15% 内描边）
+    static let edgeStroke = LinearGradient(
+        colors: [
+            Color.white.opacity(0.16),
+            Color(hex: 0x78D2AA).opacity(0.10),
+            Color(hex: 0x78D2AA).opacity(0.04)
+        ],
+        startPoint: .top, endPoint: .bottom)
+
+    /// 底部 TabBar 深色毛玻璃外观
+    static func configureTabBar() {
+        let appearance = UITabBarAppearance()
+        appearance.configureWithTransparentBackground()
+        appearance.backgroundEffect = UIBlurEffect(style: .systemThinMaterialDark)
+        appearance.backgroundColor = UIColor(hex: 0x0A1B13).withAlphaComponent(0.55)
+        appearance.shadowColor = UIColor(hex: 0x78D2AA).withAlphaComponent(0.18)
+
+        let normal = UIColor(hex: 0x7FA394)
+        let selected = UIColor(hex: 0x5FD498)
+        let item = appearance.stackedLayoutAppearance
+        item.normal.iconColor = normal
+        item.normal.titleTextAttributes = [.foregroundColor: normal]
+        item.selected.iconColor = selected
+        item.selected.titleTextAttributes = [.foregroundColor: selected]
+
+        UITabBar.appearance().standardAppearance = appearance
+        UITabBar.appearance().scrollEdgeAppearance = appearance
+    }
 
     // 圆角
     static let radiusLg: CGFloat = 22
@@ -85,6 +114,15 @@ extension Color {
         let g = Double((hex >> 8) & 0xFF) / 255
         let b = Double(hex & 0xFF) / 255
         self.init(.sRGB, red: r, green: g, blue: b, opacity: alpha)
+    }
+}
+
+extension UIColor {
+    convenience init(hex: UInt32, alpha: CGFloat = 1) {
+        let r = CGFloat((hex >> 16) & 0xFF) / 255
+        let g = CGFloat((hex >> 8) & 0xFF) / 255
+        let b = CGFloat(hex & 0xFF) / 255
+        self.init(red: r, green: g, blue: b, alpha: alpha)
     }
 }
 
@@ -195,9 +233,9 @@ struct GlassCardModifier: ViewModifier {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius)
-                    .stroke(Theme.accentLine, lineWidth: 1)
+                    .stroke(Theme.edgeStroke, lineWidth: 1)
             )
-            .shadow(color: shadow ? Theme.shadowMd : .clear, radius: 18, x: 0, y: 14)
+            .shadow(color: shadow ? Theme.shadowMd : .clear, radius: 20, x: 0, y: 14)
     }
 }
 

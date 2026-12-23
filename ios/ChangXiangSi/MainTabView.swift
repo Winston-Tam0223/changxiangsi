@@ -4,6 +4,8 @@ struct MainTabView: View {
     @EnvironmentObject var auth: AuthStore
     @State private var tab = 0
 
+    init() { Theme.configureTabBar() }
+
     var body: some View {
         TabView(selection: $tab) {
             HomeView()

@@ -106,9 +106,13 @@ struct LoginView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .background(Theme.card)
+        .background(
+            RoundedRectangle(cornerRadius: 14)
+                .fill(Theme.card)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+        )
         .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.border, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.edgeStroke, lineWidth: 1))
     }
 
     private var successOverlay: some View {
@@ -135,7 +139,7 @@ struct LoginView: View {
             .background(.ultraThinMaterial)
             .background(Theme.glassHi)
             .clipShape(RoundedRectangle(cornerRadius: 26))
-            .overlay(RoundedRectangle(cornerRadius: 26).stroke(Theme.border))
+            .overlay(RoundedRectangle(cornerRadius: 26).stroke(Theme.edgeStroke))
             .shadow(color: Theme.shadowLg, radius: 30, x: 0, y: 20)
         }
     }
