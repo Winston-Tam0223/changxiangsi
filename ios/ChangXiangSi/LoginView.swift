@@ -33,7 +33,7 @@ struct LoginView: View {
 
                     VStack(spacing: 14) {
                         Field(icon: "envelope", placeholder: L("emailPh"), text: $email, keyboard: .emailAddress)
-                        Field(icon: "lock", placeholder: L("pwdPh"), text: $password, isSecure: true)
+                        Field(icon: "lock", placeholder: L("pwdPh"), text: $password, secure: true)
 
                         HStack {
                             Button {
