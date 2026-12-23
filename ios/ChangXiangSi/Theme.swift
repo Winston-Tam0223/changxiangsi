@@ -110,6 +110,27 @@ enum Theme {
     static let badgeWarnBorder = Color(hex: 0xF1DCAE)
 }
 
+    /// 原生 TabBar 浅色外观（实际使用自定义悬浮栏，仅作兜底）
+    static func configureTabBar() {
+        let appearance = UITabBarAppearance()
+        appearance.configureWithTransparentBackground()
+        appearance.backgroundEffect = UIBlurEffect(style: .systemThinMaterialLight)
+        appearance.backgroundColor = UIColor.white.withAlphaComponent(0.7)
+        appearance.shadowColor = UIColor.black.withAlphaComponent(0.08)
+
+        let normal = UIColor(hex: 0x9C9CAE)
+        let selected = UIColor(hex: 0x17171F)
+        let item = appearance.stackedLayoutAppearance
+        item.normal.iconColor = normal
+        item.normal.titleTextAttributes = [.foregroundColor: normal]
+        item.selected.iconColor = selected
+        item.selected.titleTextAttributes = [.foregroundColor: selected]
+
+        UITabBar.appearance().standardAppearance = appearance
+        UITabBar.appearance().scrollEdgeAppearance = appearance
+    }
+}
+
 extension Color {
     init(hex: UInt32, alpha: Double = 1) {
         let r = Double((hex >> 16) & 0xFF) / 255
