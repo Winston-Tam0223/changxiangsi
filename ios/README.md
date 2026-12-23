@@ -40,7 +40,7 @@ xcodebuild -project ChangXiangSi.xcodeproj -scheme ChangXiangSi \
 ## CI
 
 推送到 `ios-native` 分支（或手动触发）会运行
-`.github/workflows/build-ios-native.yml`，在 `macos-15` 上生成未签名 IPA 并上传为 artifact。
+`.github/workflows/build-ios-native.yml`，在 `macos-15-intel` 上生成未签名 IPA 并上传为 artifact。
 可用「全能签」等工具用自己的证书重签后安装。
 
 ## 后端接口

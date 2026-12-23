@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    # arm64 托管 runner 长期容量不足；Intel 池独立，且可交叉编译 arm64 设备包
+    runs-on: macos-15-intel
     env:
       PROJECT: ios/ChangXiangSi.xcodeproj
       SCHEME: ChangXiangSi
