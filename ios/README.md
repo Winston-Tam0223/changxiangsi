@@ -20,6 +20,18 @@
 
 ## 本地构建（需 macOS + Xcode）
 
+一键脚本（自动装 XcodeGen、生成工程、无签名编译并打包 IPA）：
+
+```bash
+cd ios
+chmod +x build-ipa.sh
+./build-ipa.sh
+```
+
+产物为 `ios/ChangXiangSi-unsigned.ipa`，用「全能签」等工具签名后安装。
+
+手动步骤：
+
 ```bash
 cd ios
 brew install xcodegen
