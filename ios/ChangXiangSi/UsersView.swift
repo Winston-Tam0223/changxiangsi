@@ -61,9 +61,10 @@ struct UsersView: View {
     @State private var confirm: (kind: ConfirmKind, user: AdminUser)?
 
     var body: some View {
-        ZStack {
-            AppBackground()
-            ScrollView {
+        NavigationStack {
+            ZStack {
+                AppBackground()
+                ScrollView {
                     VStack(spacing: 16) {
                         Text(L("userManageSub"))
                             .font(.system(size: 12)).foregroundStyle(Theme.sub)
@@ -84,7 +85,9 @@ struct UsersView: View {
             }
             .navigationTitle(L("userManage"))
             .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .bottom) { AdminBottomNav() }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) {
+                Button { Task { await reload() } } label: { Image(systemName: "arrow.clockwise").foregroundStyle(Theme.primary) }
+            } }
             .task { await reload() }
             .sheet(item: $renameTarget) { u in
                 TextInputSheet(title: L("setNameTitle"), placeholder: L("nameInputPh"),
@@ -110,6 +113,7 @@ struct UsersView: View {
                 Text(confirmMessage)
             }
             .overlay(alignment: .bottom) { if let toast { ToastView(message: toast) } }
+        }
     }
 
     // MARK: 创建账号

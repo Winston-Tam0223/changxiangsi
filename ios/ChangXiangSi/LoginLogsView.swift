@@ -21,7 +21,7 @@ struct LoginLogsView: View {
     }
 
     var body: some View {
-        ZStack {
+        NavigationStack {
             ZStack {
                 AppBackground()
                 VStack(spacing: 0) {
@@ -76,8 +76,10 @@ struct LoginLogsView: View {
             }
             .navigationTitle(L("loginLogTitle"))
             .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .bottom) { AdminBottomNav() }
-                        .task { await load() }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) {
+                Button { Task { await load() } } label: { Image(systemName: "arrow.clockwise").foregroundStyle(Theme.primary) }
+            } }
+            .task { await load() }
             .onChange(of: filterEmail) { _ in buildCSV() }
             .onChange(of: logs) { _ in buildCSV() }
             .alert(L("confirmDeleteLog"), isPresented: Binding(

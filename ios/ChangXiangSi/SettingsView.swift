@@ -12,7 +12,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Theme.bg.ignoresSafeArea()
+                AppBackground()
                 ScrollView {
                     VStack(spacing: 18) {
                         // 语言
