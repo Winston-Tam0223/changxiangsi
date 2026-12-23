@@ -34,14 +34,7 @@ struct HomeView: View {
                 }
                 .refreshable { await load() }
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showSettings = true } label: {
-                        Image(systemName: "gearshape").foregroundStyle(Theme.primary)
-                    }
-                }
-            }
+            .navigationBarHidden(true)
             .sheet(isPresented: $showSettings) { SettingsView() }
             .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now = $0 }
             .task { await load() }
@@ -50,16 +43,68 @@ struct HomeView: View {
 
     private var header: some View {
         let displayName = (auth.user?.name?.isEmpty == false) ? (auth.user?.name ?? "") : (auth.user?.email ?? "")
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(String(format: L("loginSuccessWelcome"), displayName))
-                .font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.text)
-            Text("\(L("currentUser"))\(auth.user?.email ?? "")")
-                .font(.system(size: 12)).foregroundStyle(Theme.sub)
-            Text("\(L("tzInfo"))\(TimeZone.current.identifier)")
-                .font(.system(size: 12)).foregroundStyle(Theme.faint)
+        let email = auth.user?.email ?? ""
+        let initial = String(displayName.prefix(1)).uppercased()
+        return VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(String(format: L("loginSuccessWelcome"), displayName))
+                        .font(.system(size: 27, weight: .bold))
+                        .foregroundStyle(Theme.textHi)
+                    Text("\(L("currentUser"))\(email)")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.textMd)
+                    Text("\(L("tzInfo"))\(TimeZone.current.identifier)")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.textLo)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Button { showSettings = true } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 19, weight: .medium))
+                        .foregroundStyle(Theme.textHi)
+                        .frame(width: 48, height: 48)
+                        .background(Circle().fill(Theme.glass))
+                        .background(.ultraThinMaterial, in: Circle())
+                        .overlay(Circle().stroke(Theme.edgeStroke, lineWidth: 1))
+                        .shadow(color: Theme.shadowSoft, radius: 10, x: 0, y: 5)
+                }
+                .buttonStyle(PressScale())
+            }
+
+            // 头像资料卡
+            HStack(spacing: 14) {
+                Text(initial)
+                    .font(.system(size: 23, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 60, height: 60)
+                    .background(
+                        Circle()
+                            .fill(LinearGradient(colors: [Theme.brandHi, Theme.brand],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                    )
+                    .shadow(color: Theme.brand.opacity(0.35), radius: 14, x: 0, y: 8)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(displayName)
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(Theme.textHi)
+                    HStack(spacing: 8) {
+                        Text(email)
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(Theme.textMd)
+                            .lineLimit(1)
+                        if auth.user?.isAdmin == true {
+                            Badge(text: L("admin"), kind: .admin)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(18)
+            .card()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
     private func taskCard(_ t: TaskItem) -> some View {

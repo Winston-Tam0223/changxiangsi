@@ -53,7 +53,7 @@ struct TaskAdminView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { Task { await load() } } label: {
-                        Image(systemName: "arrow.clockwise").foregroundStyle(Theme.primary)
+                        Image(systemName: "arrow.clockwise").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.textHi).frame(width: 38, height: 38).background(.ultraThinMaterial, in: Circle()).background(Circle().fill(Theme.glass)).overlay(Circle().stroke(Theme.edgeStroke, lineWidth: 1))
                     }
                 }
             }

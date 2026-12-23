@@ -10,7 +10,7 @@ struct ChangXiangSiApp: App {
             RootView()
                 .environmentObject(auth)
                 .environmentObject(lang)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.light)
         }
     }
 }

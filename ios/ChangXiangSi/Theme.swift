@@ -2,127 +2,112 @@ import SwiftUI
 import UIKit
 
 // ============================================================
-// 与网页 public/ui.css 完全对齐的深色科技风设计系统
-// 近黑绿多层光晕 + 渐变网格 + 颗粒 + 玻璃拟态
+// 浅色 pastel 玻璃设计系统（对齐参考图：粉紫桃渐变 / 白卡 / 黑胶囊 / 彩色标签）
 // ============================================================
 enum Theme {
-    // 背景
-    static let bg0 = Color(hex: 0x040B08)
-    static let bg1 = Color(hex: 0x081A12)
-    static let bg2 = Color(hex: 0x0C2519)
-    static let bgEnd = Color(hex: 0x0A2116)
+    // 背景：粉 / 桃 / 薰衣草紫的柔和弥散渐变
+    static let bg0 = Color(hex: 0xF6E7F0)
+    static let bg1 = Color(hex: 0xF8E8DC)
+    static let bg2 = Color(hex: 0xE9E0F8)
+    static let bgEnd = Color(hex: 0xE4DBF6)
 
-    // 旧引用兼容别名（视频参数：玻璃填充约 54%，模糊约 22–28px）
-    static let bg = Color(hex: 0x081A12)
-    static let card = Color(hex: 0x14281F).opacity(0.56)
-    static let cardBorder = Color(hex: 0x9AD8BE).opacity(0.18)
+    // 旧引用兼容别名
+    static let bg = Color(hex: 0xF3E9F1)
+    static let card = Color.white.opacity(0.72)
+    static let cardBorder = Color(hex: 0xECECF3)
     static let border = cardBorder
 
-    // 主色
-    static let primary = Color(hex: 0x34C17E)
-    static let primaryHi = Color(hex: 0x5FD498)
-    static let primaryDeep = Color(hex: 0x2BB36C)
+    // 主色：参考图以近黑作为主操作色
+    static let ink = Color(hex: 0x17171F)
+    static let primary = ink
+    static let primaryHi = Color(hex: 0x2C2C36)
+    static let primaryDeep = Color(hex: 0x0E0E14)
     static let primaryGradient = LinearGradient(
-        colors: [Color(hex: 0x3FD18A), Color(hex: 0x2BB36C)],
+        colors: [Color(hex: 0x2B2B34), Color(hex: 0x121218)],
         startPoint: .topLeading, endPoint: .bottomTrailing)
     static let dangerGradient = LinearGradient(
-        colors: [Color(hex: 0xE0786F), Color(hex: 0xC2574F)],
+        colors: [Color(hex: 0xF0837B), Color(hex: 0xDF5B53)],
         startPoint: .topLeading, endPoint: .bottomTrailing)
 
+    // 品牌辅助绿（成功/进行中）
+    static let brand = Color(hex: 0x12965C)
+    static let brandHi = Color(hex: 0x27B576)
+
     // 文字
-    static let textHi = Color(hex: 0xEEF8F1)
-    static let textMd = Color(hex: 0xB7D3C4)
-    static let textLo = Color(hex: 0x7FA394)
+    static let textHi = Color(hex: 0x17171F)
+    static let textMd = Color(hex: 0x6A6A7A)
+    static let textLo = Color(hex: 0x9C9CAE)
 
     // 兼容旧引用
     static let text = textHi
     static let sub = textMd
     static let muted = textMd
     static let faint = textLo
-    static let danger = Color(hex: 0xEF7D74)
-    static let warn = Color(hex: 0xE8C45A)
-    static let info = Color(hex: 0x78AAFF)
+    static let danger = Color(hex: 0xE05A52)
+    static let warn = Color(hex: 0xD9931F)
+    static let info = Color(hex: 0x3F74D6)
 
-    // 玻璃 / 边框（低透明度深色填充 + 背景模糊，让底层色彩透出）
-    static let glass = Color(hex: 0x14281F).opacity(0.50)
-    static let glassHi = Color(hex: 0x12261D).opacity(0.64)
-    static let fieldBg = Color(hex: 0x0E2119).opacity(0.55)
-    static let fieldFocusBg = Color(hex: 0x102A1E).opacity(0.72)
-    static let accentLine = Color(hex: 0x9AD8BE).opacity(0.18)
-    static let accentSoft = Color(hex: 0x34C17E).opacity(0.16)
-    static let accentGlow = Color(hex: 0x34C17E).opacity(0.35)
-    static let gold = Color(hex: 0xF5C04A)
+    // 玻璃 / 边框（浅色磨砂）
+    static let glass = Color.white.opacity(0.62)
+    static let glassHi = Color.white.opacity(0.82)
+    static let fieldBg = Color(hex: 0xF2F2F7).opacity(0.9)
+    static let fieldFocusBg = Color.white.opacity(0.95)
+    static let accentLine = Color(hex: 0xE9E9F1)
+    static let accentSoft = Color(hex: 0x17171F).opacity(0.06)
+    static let accentGlow = Color(hex: 0x17171F).opacity(0.12)
+    static let gold = Color(hex: 0xE3B341)
 
-    /// 卡片玻璃渐变填充（上略亮，模拟顶部受光）
+    /// 卡片白色玻璃渐变
     static let glassGradient = LinearGradient(
-        colors: [Color(hex: 0x1A2E25).opacity(0.52),
-                 Color(hex: 0x0C1A14).opacity(0.44)],
+        colors: [Color.white.opacity(0.92), Color.white.opacity(0.70)],
         startPoint: .top, endPoint: .bottom)
 
-    /// 底部悬浮栏渐变
+    /// 底部悬浮栏白色玻璃
     static let tabBarGradient = LinearGradient(
-        colors: [Color(hex: 0x1B2D26).opacity(0.66),
-                 Color(hex: 0x0B1712).opacity(0.60)],
+        colors: [Color.white.opacity(0.92), Color.white.opacity(0.78)],
         startPoint: .top, endPoint: .bottom)
 
-    /// 1px 边缘高光：顶部更亮、向下衰减（视频：上沿内描边）
+    /// 1px 边缘高光（浅色：顶部更亮）
     static let edgeStroke = LinearGradient(
         colors: [
-            Color.white.opacity(0.22),
-            Color(hex: 0x9AD8BE).opacity(0.12),
-            Color(hex: 0x9AD8BE).opacity(0.05)
+            Color.white.opacity(0.95),
+            Color(hex: 0xE7E7F0).opacity(0.9),
+            Color(hex: 0xE2E2EC).opacity(0.7)
         ],
         startPoint: .top, endPoint: .bottom)
 
     /// 卡片顶部内高光
     static let topSheen = LinearGradient(
-        colors: [Color.white.opacity(0.08), .clear],
+        colors: [Color.white.opacity(0.7), .clear],
         startPoint: .top, endPoint: .bottom)
 
-    /// 底部 TabBar 深色毛玻璃外观
-    static func configureTabBar() {
-        let appearance = UITabBarAppearance()
-        appearance.configureWithTransparentBackground()
-        appearance.backgroundEffect = UIBlurEffect(style: .systemThinMaterialDark)
-        appearance.backgroundColor = UIColor(hex: 0x0A1B13).withAlphaComponent(0.55)
-        appearance.shadowColor = UIColor(hex: 0x78D2AA).withAlphaComponent(0.18)
+    // 圆角（参考图大圆角）
+    static let radiusLg: CGFloat = 24
+    static let radiusMd: CGFloat = 18
+    static let radiusSm: CGFloat = 12
+    static let loginRadius: CGFloat = 24
 
-        let normal = UIColor(hex: 0x7FA394)
-        let selected = UIColor(hex: 0x5FD498)
-        let item = appearance.stackedLayoutAppearance
-        item.normal.iconColor = normal
-        item.normal.titleTextAttributes = [.foregroundColor: normal]
-        item.selected.iconColor = selected
-        item.selected.titleTextAttributes = [.foregroundColor: selected]
+    // 柔和阴影
+    static let shadowLg = Color.black.opacity(0.14)
+    static let shadowMd = Color.black.opacity(0.09)
+    static let shadowSoft = Color.black.opacity(0.06)
 
-        UITabBar.appearance().standardAppearance = appearance
-        UITabBar.appearance().scrollEdgeAppearance = appearance
-    }
+    static let corner: CGFloat = 24
+    static let pad: CGFloat = 18
 
-    // 圆角
-    static let radiusLg: CGFloat = 22
-    static let radiusMd: CGFloat = 16
-    static let radiusSm: CGFloat = 10
-    static let loginRadius: CGFloat = 20
-
-    // 阴影
-    static let shadowLg = Color.black.opacity(0.52)
-    static let shadowMd = Color.black.opacity(0.40)
-    static let shadowSoft = Color.black.opacity(0.30)
-
-    static let corner: CGFloat = 22
-    static let pad: CGFloat = 16
-
-    // 徽标
-    static let badgeOnFg = Color(hex: 0x7EE0AE)
-    static let badgeOnBg = Color(hex: 0x34C17E).opacity(0.15)
-    static let badgeOnBorder = Color(hex: 0x34C17E).opacity(0.32)
-    static let badgeOffFg = Color(hex: 0xF2A29B)
-    static let badgeOffBg = Color(hex: 0xEF7D74).opacity(0.13)
-    static let badgeOffBorder = Color(hex: 0xEF7D74).opacity(0.30)
-    static let badgeAdminFg = Color(hex: 0xA9C6FF)
-    static let badgeAdminBg = Color(hex: 0x78AAFF).opacity(0.12)
-    static let badgeAdminBorder = Color(hex: 0x78AAFF).opacity(0.28)
+    // 彩色状态徽标（pastel 底 + 深字）
+    static let badgeOnFg = Color(hex: 0x15804F)
+    static let badgeOnBg = Color(hex: 0xDDF6E8)
+    static let badgeOnBorder = Color(hex: 0xBCEBD3)
+    static let badgeOffFg = Color(hex: 0xD45049)
+    static let badgeOffBg = Color(hex: 0xFDE3E1)
+    static let badgeOffBorder = Color(hex: 0xF8C9C5)
+    static let badgeAdminFg = Color(hex: 0x3566C4)
+    static let badgeAdminBg = Color(hex: 0xE2EBFD)
+    static let badgeAdminBorder = Color(hex: 0xC6D7FA)
+    static let badgeWarnFg = Color(hex: 0xA96E12)
+    static let badgeWarnBg = Color(hex: 0xFBEDD0)
+    static let badgeWarnBorder = Color(hex: 0xF1DCAE)
 }
 
 extension Color {
@@ -143,47 +128,31 @@ extension UIColor {
     }
 }
 
-// MARK: - 全局背景：多层光晕 + 网格 + 颗粒（对齐 body::before/::after）
+// MARK: - 浅色 pastel 弥散背景
 struct AppBackground: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                // 基础对角渐变
                 LinearGradient(
                     colors: [Theme.bg0, Theme.bg1, Theme.bgEnd],
                     startPoint: .topLeading, endPoint: .bottomTrailing)
 
-                // 三团径向光晕（加强，给玻璃提供可透出的色彩）
                 RadialGradient(
-                    colors: [Color(hex: 0x34C17E).opacity(0.22), .clear],
-                    center: UnitPoint(x: 0.12, y: -0.08),
-                    startRadius: 0, endRadius: 580)
+                    colors: [Color(hex: 0xFFD9C4).opacity(0.55), .clear],
+                    center: UnitPoint(x: 0.10, y: 0.02),
+                    startRadius: 0, endRadius: 420)
                 RadialGradient(
-                    colors: [Color(hex: 0x46C88C).opacity(0.15), .clear],
-                    center: UnitPoint(x: 1.08, y: 0.08),
-                    startRadius: 0, endRadius: 500)
+                    colors: [Color(hex: 0xF7CDE6).opacity(0.50), .clear],
+                    center: UnitPoint(x: 0.95, y: 0.10),
+                    startRadius: 0, endRadius: 460)
                 RadialGradient(
-                    colors: [Color(hex: 0x1E7854).opacity(0.20), .clear],
-                    center: UnitPoint(x: 0.5, y: 1.18),
-                    startRadius: 0, endRadius: 640)
+                    colors: [Color(hex: 0xD6C8F7).opacity(0.55), .clear],
+                    center: UnitPoint(x: 0.5, y: 1.05),
+                    startRadius: 0, endRadius: 520)
                 RadialGradient(
-                    colors: [Color(hex: 0xF5C04A).opacity(0.05), .clear],
-                    center: UnitPoint(x: 0.9, y: 0.34),
-                    startRadius: 0, endRadius: 320)
-
-                // 网格（56px，径向遮罩）
-                GridLines()
-                    .mask(
-                        RadialGradient(
-                            colors: [.black, .black.opacity(0.6), .clear],
-                            center: UnitPoint(x: 0.5, y: 0.38),
-                            startRadius: 40, endRadius: max(geo.size.width, geo.size.height) * 0.72)
-                    )
-
-                // 颗粒
-                NoiseTexture()
-                    .opacity(0.22)
-                    .blendMode(.overlay)
+                    colors: [Color(hex: 0xCDE3FF).opacity(0.35), .clear],
+                    center: UnitPoint(x: 1.0, y: 0.85),
+                    startRadius: 0, endRadius: 380)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
@@ -191,55 +160,9 @@ struct AppBackground: View {
     }
 }
 
-private struct GridLines: View {
-    var body: some View {
-        Canvas { context, size in
-            var path = Path()
-            let step: CGFloat = 56
-            var x: CGFloat = 0
-            while x <= size.width {
-                path.move(to: CGPoint(x: x, y: 0))
-                path.addLine(to: CGPoint(x: x, y: size.height))
-                x += step
-            }
-            var y: CGFloat = 0
-            while y <= size.height {
-                path.move(to: CGPoint(x: 0, y: y))
-                path.addLine(to: CGPoint(x: size.width, y: y))
-                y += step
-            }
-            context.stroke(path, with: .color(Color(hex: 0x8CDCB4).opacity(0.07)), lineWidth: 1)
-        }
-    }
-}
-
-private struct NoiseTexture: View {
-    static let image: UIImage = {
-        let side = 180
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side))
-        return renderer.image { ctx in
-            let cg = ctx.cgContext
-            cg.setFillColor(UIColor.white.withAlphaComponent(0.5).cgColor)
-            for _ in 0..<(side * side / 3) {
-                let x = CGFloat.random(in: 0..<CGFloat(side))
-                let y = CGFloat.random(in: 0..<CGFloat(side))
-                let a = CGFloat.random(in: 0.05...0.5)
-                cg.setFillColor(UIColor(white: CGFloat.random(in: 0.2...1), alpha: a).cgColor)
-                cg.fill(CGRect(x: x, y: y, width: 1, height: 1))
-            }
-        }
-    }()
-
-    var body: some View {
-        Image(uiImage: Self.image)
-            .resizable()
-            .scaledToFill()
-    }
-}
-
-// MARK: - 玻璃卡片
+// MARK: - 白色玻璃卡片
 struct GlassCardModifier: ViewModifier {
-    var padding: CGFloat = 22
+    var padding: CGFloat = 20
     var radius: CGFloat = Theme.radiusLg
     var shadow: Bool = true
 
@@ -256,17 +179,12 @@ struct GlassCardModifier: ViewModifier {
                 RoundedRectangle(cornerRadius: radius)
                     .stroke(Theme.edgeStroke, lineWidth: 1)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: radius)
-                    .fill(Theme.topSheen)
-                    .allowsHitTesting(false)
-            )
-            .shadow(color: shadow ? Theme.shadowMd : .clear, radius: 22, x: 0, y: 16)
+            .shadow(color: shadow ? Theme.shadowMd : .clear, radius: 20, x: 0, y: 12)
     }
 }
 
 extension View {
-    func glassCard(padding: CGFloat = 22, radius: CGFloat = Theme.radiusLg) -> some View {
+    func glassCard(padding: CGFloat = 20, radius: CGFloat = Theme.radiusLg) -> some View {
         modifier(GlassCardModifier(padding: padding, radius: radius))
     }
 
@@ -276,7 +194,7 @@ extension View {
     }
 }
 
-// MARK: - 按钮
+// MARK: - 按压动效
 struct PressScale: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -285,6 +203,28 @@ struct PressScale: ButtonStyle {
     }
 }
 
+// MARK: - 玻璃圆形图标按钮（刷新/设置等）
+struct GlassIconButton: View {
+    let icon: String
+    var size: CGFloat = 40
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Theme.textHi)
+                .frame(width: size, height: size)
+                .background(Circle().fill(Theme.glass))
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().stroke(Theme.edgeStroke, lineWidth: 1))
+                .shadow(color: Theme.shadowSoft, radius: 8, x: 0, y: 4)
+        }
+        .buttonStyle(PressScale())
+    }
+}
+
+// MARK: - 主按钮：深色玻璃胶囊（参考图黑色 CTA）
 struct PrimaryButton: View {
     let title: String
     var loading: Bool = false
@@ -299,22 +239,31 @@ struct PrimaryButton: View {
                     .font(.system(size: 16, weight: .semibold))
             }
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .padding(.vertical, 14)
+            .padding(.vertical, 15)
             .padding(.horizontal, 24)
             .foregroundStyle(.white)
-            .background(Theme.primaryGradient)
-            .clipShape(Capsule())
-            .shadow(color: Color(hex: 0x2BB36C).opacity(0.32), radius: 13, x: 0, y: 10)
-            .overlay(
-                Capsule().stroke(Color.white.opacity(0.22), lineWidth: 1)
+            .background(
+                Capsule()
+                    .fill(Theme.primaryGradient)
+                    .background(.ultraThinMaterial, in: Capsule())
             )
+            .overlay(
+                Capsule()
+                    .stroke(Color.white.opacity(0.14), lineWidth: 1)
+            )
+            .overlay(
+                Capsule()
+                    .fill(Theme.topSheen)
+                    .allowsHitTesting(false)
+            )
+            .shadow(color: Color.black.opacity(0.22), radius: 14, x: 0, y: 9)
         }
         .buttonStyle(PressScale())
         .disabled(loading)
     }
 }
 
-/// 小按钮：primary / plain / danger，对应网页 .btn.small
+/// 小按钮：primary 深色玻璃 / plain 白玻璃 / danger 浅红玻璃
 struct SmallButton: View {
     enum Kind { case primary, plain, danger }
     let title: String
@@ -325,18 +274,19 @@ struct SmallButton: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 12.5, weight: .semibold))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 13)
+                .padding(.vertical, 8)
                 .foregroundStyle(foreground)
-                .background(background)
-                .clipShape(RoundedRectangle(cornerRadius: 9))
+                .background(
+                    RoundedRectangle(cornerRadius: 11)
+                        .fill(background)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 11))
+                )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 9)
+                    RoundedRectangle(cornerRadius: 11)
                         .stroke(border, lineWidth: kind == .plain ? 1 : 0)
                 )
-                .shadow(color: kind == .primary ? Color(hex: 0x2BB36C).opacity(0.25)
-                        : kind == .danger ? Color(hex: 0xC2574F).opacity(0.22) : .clear,
-                        radius: 8, x: 0, y: 5)
+                .shadow(color: shadow, radius: 8, x: 0, y: 4)
         }
         .buttonStyle(PressScale())
     }
@@ -344,23 +294,30 @@ struct SmallButton: View {
     private var foreground: Color {
         switch kind {
         case .primary: return .white
-        case .danger: return .white
+        case .danger: return Theme.danger
         case .plain: return Theme.textMd
         }
     }
     private var background: some ShapeStyle {
         switch kind {
         case .primary: return AnyShapeStyle(Theme.primaryGradient)
-        case .danger: return AnyShapeStyle(Theme.dangerGradient)
-        case .plain: return AnyShapeStyle(Color(hex: 0x8CC8AA).opacity(0.07))
+        case .danger: return AnyShapeStyle(Theme.badgeOffBg)
+        case .plain: return AnyShapeStyle(Color.white.opacity(0.72))
         }
     }
     private var border: Color {
         kind == .plain ? Theme.accentLine : .clear
     }
+    private var shadow: Color {
+        switch kind {
+        case .primary: return Color.black.opacity(0.18)
+        case .danger: return Color.red.opacity(0.10)
+        case .plain: return Color.black.opacity(0.06)
+        }
+    }
 }
 
-/// 兼容旧调用：danger 红渐变，否则绿色小按钮
+/// 兼容旧调用
 struct GhostButton: View {
     let title: String
     var danger: Bool = false
@@ -370,7 +327,7 @@ struct GhostButton: View {
     }
 }
 
-// MARK: - 输入框（对齐 .field input / .f-input）
+// MARK: - 输入框：浅色玻璃
 struct Field: View {
     var title: String? = nil
     var icon: String? = nil
@@ -378,7 +335,7 @@ struct Field: View {
     @Binding var text: String
     var secure: Bool = false
     var keyboard: UIKeyboardType = .default
-    var minHeight: CGFloat = 46
+    var minHeight: CGFloat = 50
 
     @FocusState private var focused: Bool
 
@@ -411,28 +368,34 @@ struct Field: View {
             }
             .padding(.horizontal, 15)
             .frame(minHeight: minHeight)
-            .background(focused ? Theme.fieldFocusBg : Theme.fieldBg)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(focused ? Theme.primary : Theme.accentLine, lineWidth: 1)
+            .background(
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(focused ? Theme.fieldFocusBg : Theme.fieldBg)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
             )
-            .shadow(color: focused ? Theme.accentSoft : .clear, radius: 10)
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(focused ? Theme.ink.opacity(0.55) : Theme.accentLine, lineWidth: 1)
+            )
+            .shadow(color: focused ? Color.black.opacity(0.08) : .clear, radius: 10, x: 0, y: 4)
             .focused($focused)
         }
     }
 }
 
-// MARK: - 徽标
+// MARK: - 徽标（pastel 彩色胶囊）
 struct Badge: View {
-    enum Kind { case on, off, admin }
+    enum Kind { case on, off, admin, warn }
     let text: String
     var kind: Kind = .on
 
     init(text: String, color: Color? = nil, kind: Kind = .on) {
         self.text = text
         if let color {
-            self.kind = color == Theme.danger ? .off : (color == Theme.info ? .admin : .on)
+            if color == Theme.danger { self.kind = .off }
+            else if color == Theme.info { self.kind = .admin }
+            else if color == Theme.warn { self.kind = .warn }
+            else { self.kind = .on }
         } else {
             self.kind = kind
         }
@@ -441,12 +404,11 @@ struct Badge: View {
     var body: some View {
         Text(text)
             .font(.system(size: 12, weight: .semibold))
-            .padding(.horizontal, 11)
-            .padding(.vertical, 3)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
             .foregroundStyle(fg)
-            .background(bg)
+            .background(Capsule().fill(bg))
             .overlay(Capsule().stroke(border, lineWidth: 1))
-            .clipShape(Capsule())
     }
 
     private var fg: Color {
@@ -454,6 +416,7 @@ struct Badge: View {
         case .on: return Theme.badgeOnFg
         case .off: return Theme.badgeOffFg
         case .admin: return Theme.badgeAdminFg
+        case .warn: return Theme.badgeWarnFg
         }
     }
     private var bg: Color {
@@ -461,6 +424,7 @@ struct Badge: View {
         case .on: return Theme.badgeOnBg
         case .off: return Theme.badgeOffBg
         case .admin: return Theme.badgeAdminBg
+        case .warn: return Theme.badgeWarnBg
         }
     }
     private var border: Color {
@@ -468,33 +432,33 @@ struct Badge: View {
         case .on: return Theme.badgeOnBorder
         case .off: return Theme.badgeOffBorder
         case .admin: return Theme.badgeAdminBorder
+        case .warn: return Theme.badgeWarnBorder
         }
     }
 }
 
-// MARK: - Toast
+// MARK: - Toast（白色玻璃）
 struct ToastView: View {
     let message: String
     var body: some View {
         Text(message)
-            .font(.system(size: 14))
+            .font(.system(size: 14, weight: .medium))
             .foregroundStyle(Theme.textHi)
             .padding(.horizontal, 26)
-            .padding(.vertical, 12)
-            .background(Theme.glassHi)
+            .padding(.vertical, 13)
+            .background(Capsule().fill(Theme.glassHi))
             .background(.ultraThinMaterial, in: Capsule())
-            .overlay(Capsule().stroke(Theme.accentLine, lineWidth: 1))
-            .clipShape(Capsule())
-            .shadow(color: Theme.shadowLg, radius: 20, x: 0, y: 10)
+            .overlay(Capsule().stroke(Theme.edgeStroke, lineWidth: 1))
+            .shadow(color: Theme.shadowLg, radius: 22, x: 0, y: 12)
             .padding(.bottom, 24)
     }
 }
 
-// MARK: - 页头（居中 Logo + 标题 + 副标题）
+// MARK: - 页头
 struct PageHeader: View {
     var logo: Bool = false
     let title: String
-    var titleSize: CGFloat = 24
+    var titleSize: CGFloat = 26
     var subs: [String] = []
 
     var body: some View {
@@ -503,25 +467,21 @@ struct PageHeader: View {
                 Image("Logo")
                     .resizable()
                     .scaledToFill()
-                    .frame(width: 68, height: 68)
-                    .clipShape(RoundedRectangle(cornerRadius: 18))
-                    .shadow(color: .black.opacity(0.42), radius: 17, x: 0, y: 14)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 18)
-                            .stroke(Color(hex: 0x34C17E).opacity(0.06), lineWidth: 5)
-                    )
+                    .frame(width: 72, height: 72)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .shadow(color: Color.black.opacity(0.18), radius: 18, x: 0, y: 12)
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.6), lineWidth: 1))
                     .floatY()
                     .padding(.bottom, 14)
             }
             Text(title)
                 .font(.system(size: titleSize, weight: .bold))
-                .tracking(1.5)
+                .tracking(1)
                 .foregroundStyle(Theme.textHi)
-                .shadow(color: Color(hex: 0x34C17E).opacity(0.28), radius: 17)
             ForEach(subs, id: \.self) { s in
                 Text(s)
                     .font(.system(size: 14))
-                    .foregroundStyle(Theme.textLo)
+                    .foregroundStyle(Theme.textMd)
                     .multilineTextAlignment(.center)
                     .padding(.top, 9)
             }
@@ -535,7 +495,7 @@ private struct FloatY: ViewModifier {
     @State private var up = false
     func body(content: Content) -> some View {
         content
-            .offset(y: up ? -9 : 0)
+            .offset(y: up ? -7 : 0)
             .animation(.easeInOut(duration: 6).repeatForever(autoreverses: true), value: up)
             .onAppear { up = true }
     }
@@ -544,7 +504,7 @@ extension View {
     func floatY() -> some View { modifier(FloatY()) }
 }
 
-// MARK: - 语言切换悬浮球（网页右上角 🌐）
+// MARK: - 语言悬浮球（白色玻璃）
 struct LanguageFab: View {
     @ObservedObject var lang = LanguageManager.shared
     @State private var open = false
@@ -560,7 +520,7 @@ struct LanguageFab: View {
                         } label: {
                             Text(languageName(code))
                                 .font(.system(size: 13.5, weight: lang.current == code ? .bold : .regular))
-                                .foregroundStyle(lang.current == code ? Theme.primaryHi : Theme.textMd)
+                                .foregroundStyle(lang.current == code ? Theme.ink : Theme.textMd)
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 9)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -571,9 +531,9 @@ struct LanguageFab: View {
                 }
                 .padding(6)
                 .frame(width: 150)
-                .background(Color(hex: 0x0C2017).opacity(0.94))
+                .background(RoundedRectangle(cornerRadius: 14).fill(Theme.glassHi))
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.accentLine, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.edgeStroke, lineWidth: 1))
                 .shadow(color: Theme.shadowLg, radius: 24, x: 0, y: 12)
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -583,10 +543,10 @@ struct LanguageFab: View {
             } label: {
                 Text("🌐")
                     .font(.system(size: 18))
-                    .frame(width: 40, height: 40)
-                    .background(Color(hex: 0x0E241B).opacity(0.6))
+                    .frame(width: 42, height: 42)
+                    .background(Circle().fill(Theme.glass))
                     .background(.ultraThinMaterial, in: Circle())
-                    .overlay(Circle().stroke(Theme.accentLine, lineWidth: 1))
+                    .overlay(Circle().stroke(Theme.edgeStroke, lineWidth: 1))
                     .shadow(color: Theme.shadowSoft, radius: 8, x: 0, y: 4)
             }
             .buttonStyle(PressScale())
@@ -602,114 +562,87 @@ struct LanguageFab: View {
     }
 }
 
-// MARK: - 底部导航按钮组（网页 .nav-row，移动端两列胶囊）
+// MARK: - 旧版导航组件（保留兼容，随新配色）
 struct NavGrid<Content: View>: View {
     let content: Content
     init(@ViewBuilder content: () -> Content) { self.content = content() }
-
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())],
-                  spacing: 10) {
-            content
-        }
-        .padding(.top, 30)
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) { content }
+            .padding(.top, 30)
     }
 }
 
-/// 导航大胶囊（用于首页跳转 / 退出），与网页 .btn 一致
 struct NavPill: View {
     enum Kind { case primary, plain, danger }
     let title: String
     var kind: Kind = .primary
     var action: () -> Void
-
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(.system(size: 15, weight: .semibold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+            Text(title).font(.system(size: 15, weight: .semibold))
+                .frame(maxWidth: .infinity).padding(.vertical, 13)
                 .foregroundStyle(foreground)
-                .background(background)
-                .clipShape(Capsule())
+                .background(Capsule().fill(background))
                 .overlay(Capsule().stroke(border, lineWidth: kind == .plain ? 1 : 0))
                 .shadow(color: shadow, radius: 10, x: 0, y: 6)
         }
         .buttonStyle(PressScale())
     }
-
     private var foreground: Color {
-        switch kind {
-        case .primary, .danger: return .white
-        case .plain: return Theme.textMd
-        }
+        switch kind { case .primary, .danger: return .white; case .plain: return Theme.textMd }
     }
     private var background: some ShapeStyle {
         switch kind {
         case .primary: return AnyShapeStyle(Theme.primaryGradient)
         case .danger: return AnyShapeStyle(Theme.dangerGradient)
-        case .plain: return AnyShapeStyle(Color(hex: 0x8CC8AA).opacity(0.07))
+        case .plain: return AnyShapeStyle(Color.white.opacity(0.72))
         }
     }
     private var border: Color { Theme.accentLine }
     private var shadow: Color {
         switch kind {
-        case .primary: return Color(hex: 0x2BB36C).opacity(0.30)
-        case .danger: return Color(hex: 0xC2574F).opacity(0.26)
+        case .primary: return Color.black.opacity(0.18)
+        case .danger: return Color.red.opacity(0.16)
         case .plain: return .clear
         }
     }
 }
 
-/// 可跳转的导航胶囊（NavigationLink）
 struct NavLinkPill<Destination: View>: View {
     let title: String
     var kind: NavPill.Kind = .primary
     let destination: () -> Destination
-
     var body: some View {
-        NavigationLink {
-            destination()
-        } label: {
-            Text(title)
-                .font(.system(size: 15, weight: .semibold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+        NavigationLink { destination() } label: {
+            Text(title).font(.system(size: 15, weight: .semibold))
+                .frame(maxWidth: .infinity).padding(.vertical, 13)
                 .foregroundStyle(kind == .plain ? Theme.textMd : .white)
-                .background(background)
-                .clipShape(Capsule())
+                .background(Capsule().fill(background))
                 .overlay(Capsule().stroke(Theme.accentLine, lineWidth: kind == .plain ? 1 : 0))
-                .shadow(color: kind == .primary ? Color(hex: 0x2BB36C).opacity(0.30) : .clear,
-                        radius: 10, x: 0, y: 6)
+                .shadow(color: kind == .primary ? Color.black.opacity(0.18) : .clear, radius: 10, x: 0, y: 6)
         }
         .buttonStyle(PressScale())
     }
-
     private var background: some ShapeStyle {
         switch kind {
         case .primary: return AnyShapeStyle(Theme.primaryGradient)
         case .danger: return AnyShapeStyle(Theme.dangerGradient)
-        case .plain: return AnyShapeStyle(Color(hex: 0x8CC8AA).opacity(0.07))
+        case .plain: return AnyShapeStyle(Color.white.opacity(0.72))
         }
     }
 }
 
-// MARK: - 管理页底部导航（返回首页 / 退出登录）
 struct AdminBottomNav: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var auth: AuthStore
-
     var body: some View {
         HStack(spacing: 10) {
             NavPill(title: L("backHome"), kind: .plain) { dismiss() }
             NavPill(title: L("logout"), kind: .danger) { auth.logout() }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 10)
-        .padding(.bottom, 12)
+        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 12)
         .background(
-            Rectangle()
-                .fill(Theme.glassHi)
+            Rectangle().fill(Theme.glassHi)
                 .background(.ultraThinMaterial)
                 .ignoresSafeArea(edges: .bottom)
         )

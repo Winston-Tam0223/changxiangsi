@@ -15,7 +15,7 @@ struct MainTabView: View {
 
     private var items: [TabItem] {
         var list = [
-            TabItem(tag: 0, icon: "clock.fill", title: L("appTitle"))
+            TabItem(tag: 0, icon: "clock.fill", title: L("timePublish"))
         ]
         if auth.user?.isAdmin == true {
             list.append(contentsOf: [
@@ -80,8 +80,11 @@ struct FloatingTabBar: View {
                     .background {
                         if active {
                             Capsule()
-                                .fill(Theme.accentSoft)
-                                .overlay(Capsule().stroke(Theme.edgeStroke, lineWidth: 1))
+                                .fill(Theme.primaryGradient)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
+                                .overlay(Capsule().fill(Theme.topSheen).allowsHitTesting(false))
+                                .shadow(color: Color.black.opacity(0.28), radius: 12, x: 0, y: 7)
                                 .matchedGeometryEffect(id: "activePill", in: pillNS)
                         }
                     }
