@@ -42,6 +42,7 @@ xcodebuild \
   -project "$PROJECT" \
   -scheme "$SCHEME" \
   -configuration Release \
+  -destination 'generic/platform=iOS' \
   -sdk iphoneos \
   -derivedDataPath build \
   CODE_SIGNING_ALLOWED=NO \

@@ -240,6 +240,7 @@ struct UsersView: View {
             users = try await us
             tasks = try await ts
         } catch let e as APIError { show(e.message) }
+        catch { show(L("errConn")) }
     }
 
     private func create() async {
@@ -255,6 +256,7 @@ struct UsersView: View {
             newEmail = ""; newPwd = ""
             await reload()
         } catch let e as APIError { show(e.message) }
+        catch { show(L("errConn")) }
     }
 
     private func rename(_ u: AdminUser, name: String) async {
@@ -265,6 +267,7 @@ struct UsersView: View {
                                             body: Body(userId: u.id, name: name))
             show(L("nameSaved")); await reload()
         } catch let e as APIError { show(e.message) }
+        catch { show(L("errConn")) }
     }
 
     private func resetPwd(_ u: AdminUser, pwd: String) async {
@@ -275,6 +278,7 @@ struct UsersView: View {
                                             body: Body(userId: u.id, newPwd: pwd))
             show(L("resetOk"))
         } catch let e as APIError { show(e.message) }
+        catch { show(L("errConn")) }
     }
 
     private func saveVisible(_ u: AdminUser) async {
@@ -284,6 +288,7 @@ struct UsersView: View {
                                             body: Body(userId: u.id, taskIds: Array(visibleSelection)))
             show(L("vtSaved")); visibleTarget = nil; await reload()
         } catch let e as APIError { show(e.message) }
+        catch { show(L("errConn")) }
     }
 
     private func doConfirm(_ c: (kind: ConfirmKind, user: AdminUser)) async {
@@ -297,11 +302,13 @@ struct UsersView: View {
                 show(c.kind == .disable ? L("disabledOk") : L("enabledOk"))
                 await reload()
             } catch let e as APIError { show(e.message) }
+            catch { show(L("errConn")) }
         case .delete:
             do {
                 try await APIClient.shared.send("/api/user/\(c.user.id)", method: "DELETE")
                 show(L("userDeleted")); await reload()
             } catch let e as APIError { show(e.message) }
+            catch { show(L("errConn")) }
         }
     }
 

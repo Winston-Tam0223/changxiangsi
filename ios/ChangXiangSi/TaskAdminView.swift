@@ -120,6 +120,7 @@ struct TaskAdminView: View {
                 TaskDraft(serverId: $0.id, name: $0.name, date: BJTime.beijingDate(from: $0.targetBeijingTime))
             }
         } catch let e as APIError { errorMsg = e.message }
+        catch { errorMsg = L("errLoadTasks") }
     }
 
     private func save(_ d: TaskDraft) async {
@@ -134,6 +135,7 @@ struct TaskAdminView: View {
             show(L("savedOk"))
             await load()
         } catch let e as APIError { show(e.message) }
+        catch { show(L("errConn")) }
     }
 
     private func remove(_ d: TaskDraft) async {
@@ -141,6 +143,7 @@ struct TaskAdminView: View {
             do {
                 try await APIClient.shared.send("/api/task/\(sid)", method: "DELETE")
             } catch let e as APIError { show(e.message); return }
+            catch { show(L("errConn")); return }
         }
         drafts.removeAll { $0.id == d.id }
         show(L("deleted"))

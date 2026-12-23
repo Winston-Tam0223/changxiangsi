@@ -137,6 +137,7 @@ struct LoginLogsView: View {
             logs = try await APIClient.shared.request("/api/login-logs")
             buildCSV()
         } catch let e as APIError { errorMsg = e.message }
+        catch { errorMsg = L("errConn") }
     }
 
     private func deleteOne(_ r: LoginLog) async {
@@ -145,6 +146,7 @@ struct LoginLogsView: View {
             logs.removeAll { $0.id == r.id }
             show(L("deleted"))
         } catch let e as APIError { show(e.message) }
+    catch { show(L("errConn")) }
     }
 
     private func deleteAll(_ email: String) async {
@@ -155,6 +157,7 @@ struct LoginLogsView: View {
             filterEmail = ""
             show(L("deleteUserLogsDone"))
         } catch let e as APIError { show(e.message) }
+    catch { show(L("errConn")) }
     }
 
     // MARK: CSV（带 BOM，Excel 中文不乱码）

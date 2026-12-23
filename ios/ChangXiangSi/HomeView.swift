@@ -43,7 +43,7 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
-            .onReceive(Timer.publish(every: 1, onMain: true).autoconnect()) { now = $0 }
+            .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now = $0 }
             .task { await load() }
         }
     }
