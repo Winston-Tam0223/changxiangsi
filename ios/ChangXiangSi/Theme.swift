@@ -12,6 +12,11 @@ enum Theme {
     static let bg2 = Color(hex: 0x0C2519)
     static let bgEnd = Color(hex: 0x0A2116)
 
+    // 旧引用兼容别名
+    static let bg = Color(hex: 0x081A12)
+    static let card = Color(hex: 0x122E22).opacity(0.72)
+    static let cardBorder = Color(hex: 0x78D2AA).opacity(0.18)
+
     // 主色
     static let primary = Color(hex: 0x34C17E)
     static let primaryHi = Color(hex: 0x5FD498)
@@ -595,11 +600,11 @@ struct NavPill: View {
 struct NavLinkPill<Destination: View>: View {
     let title: String
     var kind: NavPill.Kind = .primary
-    let destination: Destination
+    let destination: () -> Destination
 
     var body: some View {
         NavigationLink {
-            destination
+            destination()
         } label: {
             Text(title)
                 .font(.system(size: 15, weight: .semibold))
