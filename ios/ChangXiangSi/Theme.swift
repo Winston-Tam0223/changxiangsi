@@ -108,7 +108,6 @@ enum Theme {
     static let badgeWarnFg = Color(hex: 0xA96E12)
     static let badgeWarnBg = Color(hex: 0xFBEDD0)
     static let badgeWarnBorder = Color(hex: 0xF1DCAE)
-}
 
     /// 原生 TabBar 浅色外观（实际使用自定义悬浮栏，仅作兜底）
     static func configureTabBar() {
