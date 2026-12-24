@@ -65,7 +65,8 @@ struct UsersView: View {
             ZStack {
                 AppBackground()
                 ScrollView {
-                    LazyVStack(spacing: 16) {
+                    // 账号数量级小，用非懒加载 VStack，避免滑动时 cell 复用导致按钮/卡片背景层丢失
+                    VStack(spacing: 16) {
                         Text(L("userManageSub"))
                             .font(.system(size: 12)).foregroundStyle(Theme.sub)
                             .frame(maxWidth: .infinity, alignment: .leading)

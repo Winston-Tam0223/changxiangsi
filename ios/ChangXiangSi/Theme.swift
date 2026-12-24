@@ -57,9 +57,10 @@ enum Theme {
     static let accentGlow = Color(hex: 0x17171F).opacity(0.12)
     static let gold = Color(hex: 0xE3B341)
 
-    /// 卡片近实色白（对齐参考图 #F9F8F8，减少半透明滚动合成闪烁）
+    /// 卡片近实色白（对齐参考图 #F9F8F8）。
+    /// 用实色而非半透明渐变，避免滚动时懒加载 cell 复用 + 半透明离屏合成导致背景闪烁/丢失。
     static let glassGradient = LinearGradient(
-        colors: [Color.white.opacity(0.98), Color.white.opacity(0.94)],
+        colors: [Color(hex: 0xF9F8F8), Color(hex: 0xF9F8F8)],
         startPoint: .top, endPoint: .bottom)
 
     /// 底部悬浮栏白色玻璃
