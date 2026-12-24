@@ -305,11 +305,7 @@ struct SmallButton: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 9)
                 .foregroundStyle(foreground)
-                .background(
-                    Capsule()
-                        .fill(background)
-                        .background(.ultraThinMaterial, in: Capsule())
-                )
+                .background(Capsule().fill(background))
                 .overlay(
                     Capsule().stroke(border, lineWidth: 1)
                 )
@@ -322,14 +318,14 @@ struct SmallButton: View {
         switch kind {
         case .primary: return .white
         case .danger: return Theme.danger
-        case .plain: return Theme.textMd
+        case .plain: return Theme.textHi
         }
     }
     private var background: some ShapeStyle {
         switch kind {
         case .primary: return AnyShapeStyle(Color.black)
-        case .danger: return AnyShapeStyle(Theme.badgeOffBg.opacity(0.85))
-        case .plain: return AnyShapeStyle(Color.white.opacity(0.78))
+        case .danger: return AnyShapeStyle(Theme.badgeOffBg)
+        case .plain: return AnyShapeStyle(Color.white)
         }
     }
     private var border: Color {

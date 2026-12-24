@@ -177,13 +177,20 @@ struct UsersView: View {
     private func actionBtn(_ title: String, danger: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(danger ? Theme.danger : Theme.primary)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(danger ? Theme.danger : Theme.textHi)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background((danger ? Theme.danger : Theme.primary).opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 9))
+                .padding(.vertical, 9)
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(danger ? Theme.badgeOffBg : Color.white)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(danger ? Theme.badgeOffBorder : Theme.accentLine, lineWidth: 1)
+                )
         }
+        .buttonStyle(PressScale())
     }
 
     // MARK: 可见任务弹层
