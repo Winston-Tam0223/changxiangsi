@@ -7,6 +7,8 @@ struct HomeView: View {
 
     @State private var tasks: [TaskItem] = []
     @State private var loading = false
+    /// 进行中的加载任务：下拉/底部按钮/切 Tab 同时触发时合并为同一个请求，避免并发超时
+    @State private var loadTask: Task<Bool, Never>?
     @State private var errorMsg: String?
     @State private var now = Date()
     @State private var showSettings = false
@@ -172,19 +174,32 @@ struct HomeView: View {
 
     @discardableResult
     private func load() async -> Bool {
-        loading = true
-        errorMsg = nil
-        defer { loading = false }
-        do {
-            tasks = try await APIClient.shared.request("/api/tasks")
-            return true
-        } catch let e as APIError {
-            errorMsg = e.message
-            return false
-        } catch {
-            errorMsg = L("errLoadTasks")
-            return false
+        // 已有请求在飞：直接等同一个结果，避免下拉与首屏/切 Tab 并发打慢服务器
+        if let running = loadTask {
+            return await running.value
         }
+        let task = Task<Bool, Never> {
+            loading = true
+            errorMsg = nil
+            defer {
+                loading = false
+                loadTask = nil
+            }
+            do {
+                tasks = try await APIClient.shared.request("/api/tasks")
+                return true
+            } catch is CancellationError {
+                return false
+            } catch let e as APIError {
+                errorMsg = e.message
+                return false
+            } catch {
+                errorMsg = L("errLoadTasks")
+                return false
+            }
+        }
+        loadTask = task
+        return await task.value
     }
 
     /// 下拉刷新 / 底部「刷新时间」：成功或失败都给出顶部提示
