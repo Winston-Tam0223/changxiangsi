@@ -95,6 +95,7 @@ struct LoginView: View {
             if email.isEmpty, let e = auth.savedEmail { email = e }
             if password.isEmpty, let p = auth.savedPassword { password = p }
             remember = auth.remember
+            GeoService.prefetch()
         }
     }
 

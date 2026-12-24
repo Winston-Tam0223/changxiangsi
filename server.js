@@ -145,7 +145,11 @@ async function writeLog(email, pwd, ip, area, status) {
 app.post('/api/login', async (req, res) => {
   const { email, password } = req.body || {};
   const ip = clientIp(req);
-  const area = await getIpGeo(ip);
+  // App 端可直连解析并上报归属地（服务端限流/不可达时兜底）；网页端不传则服务端解析
+  const clientArea = typeof req.body?.area === 'string'
+    ? req.body.area.replace(/[\r\n]+/g, ' ').trim().slice(0, 200)
+    : '';
+  const area = clientArea || await getIpGeo(ip);
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {

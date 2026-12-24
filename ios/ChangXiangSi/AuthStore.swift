@@ -39,9 +39,16 @@ final class AuthStore: ObservableObject {
 
     // MARK: 登录
     func login(email: String, password: String, remember: Bool) async throws {
-        struct LoginBody: Encodable { let email: String; let password: String }
+        // App 端直连解析归属地并随登录上报；失败时由服务端兜底解析
+        let area = await GeoService.currentArea()
+        struct LoginBody: Encodable {
+            let email: String
+            let password: String
+            let area: String?
+        }
         let resp: LoginResponse = try await APIClient.shared.request(
-            "/api/login", method: "POST", body: LoginBody(email: email, password: password), auth: false)
+            "/api/login", method: "POST",
+            body: LoginBody(email: email, password: password, area: area), auth: false)
 
         persist(token: resp.token, refresh: resp.refreshToken, remember: remember)
         if remember {
