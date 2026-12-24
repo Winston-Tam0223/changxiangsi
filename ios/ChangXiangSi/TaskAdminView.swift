@@ -150,6 +150,10 @@ struct TaskAdminView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
             }
+
+            // 5) 真实 GhostButton（卡片保存按钮同款）
+            GhostButton(title: "E 真实Ghost") { }
+                .frame(maxWidth: .infinity)
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.yellow.opacity(0.18)))

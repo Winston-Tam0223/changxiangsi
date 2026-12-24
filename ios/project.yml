@@ -10,7 +10,7 @@ settings:
     SWIFT_VERSION: "5.9"
     IPHONEOS_DEPLOYMENT_TARGET: "16.0"
     MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "20261227"
+    CURRENT_PROJECT_VERSION: "20261228"
     CODE_SIGNING_ALLOWED: "NO"
     CODE_SIGNING_REQUIRED: "NO"
     CODE_SIGN_IDENTITY: ""
@@ -29,7 +29,7 @@ targets:
         CFBundleName: 长相思
         CFBundleDisplayName: 长相思
         CFBundleShortVersionString: "1.0.0"
-        CFBundleVersion: "20261227"
+        CFBundleVersion: "20261228"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

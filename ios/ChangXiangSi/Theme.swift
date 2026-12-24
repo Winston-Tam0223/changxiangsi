@@ -296,7 +296,7 @@ struct PrimaryButton: View {
     }
 }
 
-/// 小按钮：primary 深色玻璃 / plain 白玻璃 / danger 浅红玻璃
+/// 小按钮：primary 实心黑 / plain 浅灰 / danger 浅红描边
 struct SmallButton: View {
     enum Kind { case primary, plain, danger }
     let title: String
@@ -310,11 +310,14 @@ struct SmallButton: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 9)
                 .foregroundStyle(foreground)
-                .background(Capsule().fill(background))
-                .overlay(
-                    Capsule().stroke(border, lineWidth: 1)
-                )
-                .shadow(color: shadow, radius: 9, x: 0, y: 5)
+                .background {
+                    Capsule().fill(fill)
+                }
+                .overlay {
+                    if kind != .primary {
+                        Capsule().stroke(border, lineWidth: 1)
+                    }
+                }
         }
         .buttonStyle(.plain)
         .disabled(false)
@@ -328,25 +331,18 @@ struct SmallButton: View {
         case .plain: return Theme.textHi
         }
     }
-    private var background: some ShapeStyle {
+    private var fill: Color {
         switch kind {
-        case .primary: return AnyShapeStyle(Color(hex: 0x14141A))
-        case .danger: return AnyShapeStyle(Theme.badgeOffBg)
-        case .plain: return AnyShapeStyle(Color(hex: 0xE9E9F0))
+        case .primary: return Color(hex: 0x14141A)
+        case .danger: return Theme.badgeOffBg
+        case .plain: return Color(hex: 0xE9E9F0)
         }
     }
     private var border: Color {
         switch kind {
         case .plain: return Theme.accentLine
         case .danger: return Theme.badgeOffBorder
-        case .primary: return Color.clear
-        }
-    }
-    private var shadow: Color {
-        switch kind {
-        case .primary: return Color.black.opacity(0.20)
-        case .danger: return Color.red.opacity(0.10)
-        case .plain: return Color.black.opacity(0.07)
+        case .primary: return .clear
         }
     }
 }
