@@ -15,7 +15,7 @@ struct HomeView: View {
             ZStack {
                 AppBackground()
                 ScrollView {
-                    VStack(spacing: 16) {
+                    LazyVStack(spacing: 16) {
                         header
                         if loading && tasks.isEmpty {
                             ProgressView().tint(Theme.primary).padding(.top, 40)

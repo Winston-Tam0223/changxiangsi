@@ -39,3 +39,6 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
+        # 允许 iPhone ProMotion 机型以 120Hz 运行（否则系统默认限制在 60Hz）
+        CADisableMinimumFrameDurationOnPhone: true
+        CADisableMinimumFrameDurationOnPad: true

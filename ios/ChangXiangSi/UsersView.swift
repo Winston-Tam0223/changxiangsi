@@ -65,7 +65,7 @@ struct UsersView: View {
             ZStack {
                 AppBackground()
                 ScrollView {
-                    VStack(spacing: 16) {
+                    LazyVStack(spacing: 16) {
                         Text(L("userManageSub"))
                             .font(.system(size: 12)).foregroundStyle(Theme.sub)
                             .frame(maxWidth: .infinity, alignment: .leading)
