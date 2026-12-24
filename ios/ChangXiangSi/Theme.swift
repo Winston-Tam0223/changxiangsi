@@ -346,7 +346,7 @@ struct SmallButton: View {
     }
 }
 
-/// 兼容旧调用：最初可用的浅底深字胶囊（保存/删除）
+/// 兼容旧调用：参考图实心胶囊（主操作黑底白字 / 删除浅红底红字）
 struct GhostButton: View {
     let title: String
     var danger: Bool = false
@@ -354,12 +354,13 @@ struct GhostButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 14, weight: .medium))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 9)
-                .foregroundStyle(danger ? Theme.danger : Theme.primary)
-                .background((danger ? Theme.danger : Theme.primary).opacity(0.12))
-                .clipShape(Capsule())
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(danger ? Theme.danger : .white)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 11)
+                .background {
+                    Capsule().fill(danger ? Theme.badgeOffBg : Color(hex: 0x1C1C22))
+                }
         }
         .buttonStyle(.plain)
     }
