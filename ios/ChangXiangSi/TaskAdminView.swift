@@ -52,9 +52,7 @@ struct TaskAdminView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { Task { await load() } } label: {
-                        Image(systemName: "arrow.clockwise").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.textHi).frame(width: 38, height: 38).background(.ultraThinMaterial, in: Circle()).background(Circle().fill(Theme.glass)).overlay(Circle().stroke(Theme.edgeStroke, lineWidth: 1))
-                    }
+                    GlassIconButton(icon: "arrow.clockwise", size: 40) { Task { await load() } }
                 }
             }
             .task { await load() }

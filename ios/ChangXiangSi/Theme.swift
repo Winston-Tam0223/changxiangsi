@@ -223,22 +223,34 @@ struct PressScale: ButtonStyle {
     }
 }
 
-// MARK: - 玻璃圆形图标按钮（刷新/设置等）
+// MARK: - 圆形图标按钮（参考图：黑实心主操作 / 白磨砂次操作）
 struct GlassIconButton: View {
     let icon: String
-    var size: CGFloat = 40
+    var size: CGFloat = 44
+    var filled: Bool = false
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Theme.textHi)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(filled ? Color.white : Theme.textHi)
                 .frame(width: size, height: size)
-                .background(Circle().fill(Theme.glass))
+                .background(
+                    Circle()
+                        .fill(filled ? AnyShapeStyle(Theme.primaryGradient) : AnyShapeStyle(Theme.glass))
+                )
                 .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().stroke(Theme.edgeStroke, lineWidth: 1))
-                .shadow(color: Theme.shadowSoft, radius: 8, x: 0, y: 4)
+                .overlay(
+                    Circle().stroke(
+                        filled ? Color.white.opacity(0.16) : Theme.edgeStroke,
+                        lineWidth: 1
+                    )
+                )
+                .shadow(
+                    color: filled ? Color.black.opacity(0.24) : Theme.shadowSoft,
+                    radius: filled ? 12 : 8, x: 0, y: filled ? 7 : 4
+                )
         }
         .buttonStyle(PressScale())
     }
@@ -259,8 +271,8 @@ struct PrimaryButton: View {
                     .font(.system(size: 16, weight: .semibold))
             }
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .padding(.vertical, 15)
-            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+            .padding(.horizontal, 26)
             .foregroundStyle(.white)
             .background(
                 Capsule()
@@ -269,14 +281,14 @@ struct PrimaryButton: View {
             )
             .overlay(
                 Capsule()
-                    .stroke(Color.white.opacity(0.14), lineWidth: 1)
+                    .stroke(Color.white.opacity(0.16), lineWidth: 1)
             )
             .overlay(
                 Capsule()
                     .fill(Theme.topSheen)
                     .allowsHitTesting(false)
             )
-            .shadow(color: Color.black.opacity(0.22), radius: 14, x: 0, y: 9)
+            .shadow(color: Color.black.opacity(0.24), radius: 16, x: 0, y: 10)
         }
         .buttonStyle(PressScale())
         .disabled(loading)
@@ -293,20 +305,19 @@ struct SmallButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 12.5, weight: .semibold))
-                .padding(.horizontal, 13)
-                .padding(.vertical, 8)
+                .font(.system(size: 13, weight: .semibold))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 9)
                 .foregroundStyle(foreground)
                 .background(
-                    RoundedRectangle(cornerRadius: 11)
+                    Capsule()
                         .fill(background)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 11))
+                        .background(.ultraThinMaterial, in: Capsule())
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 11)
-                        .stroke(border, lineWidth: kind == .plain ? 1 : 0)
+                    Capsule().stroke(border, lineWidth: 1)
                 )
-                .shadow(color: shadow, radius: 8, x: 0, y: 4)
+                .shadow(color: shadow, radius: 9, x: 0, y: 5)
         }
         .buttonStyle(PressScale())
     }
@@ -321,18 +332,22 @@ struct SmallButton: View {
     private var background: some ShapeStyle {
         switch kind {
         case .primary: return AnyShapeStyle(Theme.primaryGradient)
-        case .danger: return AnyShapeStyle(Theme.badgeOffBg)
-        case .plain: return AnyShapeStyle(Color.white.opacity(0.72))
+        case .danger: return AnyShapeStyle(Theme.badgeOffBg.opacity(0.85))
+        case .plain: return AnyShapeStyle(Color.white.opacity(0.78))
         }
     }
     private var border: Color {
-        kind == .plain ? Theme.accentLine : .clear
+        switch kind {
+        case .plain: return Theme.accentLine
+        case .danger: return Theme.badgeOffBorder
+        case .primary: return Color.white.opacity(0.16)
+        }
     }
     private var shadow: Color {
         switch kind {
-        case .primary: return Color.black.opacity(0.18)
+        case .primary: return Color.black.opacity(0.20)
         case .danger: return Color.red.opacity(0.10)
-        case .plain: return Color.black.opacity(0.06)
+        case .plain: return Color.black.opacity(0.07)
         }
     }
 }
