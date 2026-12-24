@@ -45,6 +45,7 @@ struct RootView: View {
             }
         }
         .tint(Theme.primary)
+        .scrollIndicators(.hidden)
     }
 }
 
