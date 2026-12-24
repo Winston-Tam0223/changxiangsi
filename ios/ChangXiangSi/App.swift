@@ -1,9 +1,17 @@
 import SwiftUI
+import UIKit
 
 @main
 struct ChangXiangSiApp: App {
     @StateObject private var auth = AuthStore.shared
     @StateObject private var lang = LanguageManager.shared
+
+    init() {
+        // 去掉导航栏底部默认分割线，让标题与内容自然融合
+        let nav = UINavigationBar.appearance()
+        nav.shadowImage = UIImage()
+        nav.shadowColor = .clear
+    }
 
     var body: some Scene {
         WindowGroup {

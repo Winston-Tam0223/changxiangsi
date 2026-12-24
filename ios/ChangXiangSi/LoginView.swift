@@ -15,21 +15,21 @@ struct LoginView: View {
     var body: some View {
         ZStack {
             AppBackground()
+            GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 22) {
+                    Spacer(minLength: 16)
                     VStack(spacing: 12) {
-                        Image("Logo")
-                            .resizable().frame(width: 84, height: 84)
-                            .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .shadow(color: Theme.primary.opacity(0.35), radius: 18)
-                        Text(L("brand"))
-                            .font(.system(size: 22, weight: .bold))
-                            .foregroundStyle(Theme.text)
+                        Image("LoginTitle")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 250)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                            .shadow(color: Color.black.opacity(0.18), radius: 16, x: 0, y: 8)
                         Text(L("loginSub"))
                             .font(.system(size: 14))
                             .foregroundStyle(Theme.muted)
                     }
-                    .padding(.top, 34)
 
                     VStack(spacing: 14) {
                         Field(icon: "envelope", placeholder: L("emailPh"), text: $email, keyboard: .emailAddress)
@@ -66,19 +66,20 @@ struct LoginView: View {
                     }
                     .card()
 
-                    // 底部功能信息条（与网页一致）
-                    HStack(spacing: 8) {
+                    // 底部功能信息条（与网页一致，四个方框）
+                    HStack(spacing: 6) {
                         infoChip("shield.checkered", L("secureLogin"), L("secureLoginTip"))
                         infoChip("clock.badge.checkmark", L("timePublish"), L("timePublish"))
                         infoChip("cpu", L("smartSystem"), L("smartSystemTip"))
+                        infoChip("nosign", L("leakWarn"), L("leakPenalty"))
                     }
                     .padding(.bottom, 24)
 
-                    Text(L("leakWarn"))
-                        .font(.system(size: 11))
-                        .foregroundStyle(Theme.muted.opacity(0.7))
+                    Spacer(minLength: 16)
                 }
                 .padding(.horizontal, 22)
+                .frame(minHeight: geo.size.height)
+            }
             }
 
             if countdown != nil { successOverlay }
