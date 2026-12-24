@@ -406,6 +406,18 @@ struct SolidUIKitButton: UIViewRepresentable {
         button.accessibilityLabel = title
     }
 
+    /// 高度锁定为字号+上下内边距，防止在 VStack 里被拉伸成大椭圆（20261242 登录按钮）。
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: SolidUIButton,
+                      context: Context) -> CGSize? {
+        let height = ceil(fontSize * 1.3) + verticalPadding * 2
+        if fullWidth, let w = proposal.width, w.isFinite {
+            return CGSize(width: w, height: height)
+        }
+        let textWidth = (title as NSString).size(
+            withAttributes: [.font: UIFont.systemFont(ofSize: fontSize, weight: .semibold)]).width
+        return CGSize(width: ceil(textWidth) + horizontalPadding * 2, height: height)
+    }
+
     final class Coordinator: NSObject {
         var action: () -> Void
         init(action: @escaping () -> Void) { self.action = action }
