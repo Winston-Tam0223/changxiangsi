@@ -27,11 +27,19 @@ const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 
 // ============ 工具函数 ============
 
-// 取客户端真实 IP
+// 取客户端真实 IP（兼容 Render / Cloudflare / Nginx 等反向代理）
 function clientIp(req) {
-  const fwd = req.headers['x-forwarded-for'];
-  if (fwd) return String(fwd).split(',')[0].trim();
-  return req.ip || req.connection?.remoteAddress || '未知IP';
+  const clean = (v) => String(v || '').split(',')[0].trim().replace(/^::ffff:/, '');
+  // Cloudflare 注入的真实客户端 IP（优先级最高，客户端无法伪造）
+  const cf = clean(req.headers['cf-connecting-ip']);
+  if (cf) return cf;
+  // Nginx / 反向代理常用
+  const real = clean(req.headers['x-real-ip']);
+  if (real) return real;
+  // X-Forwarded-For 第一个为原始客户端
+  const fwd = clean(req.headers['x-forwarded-for']);
+  if (fwd) return fwd;
+  return clean(req.ip) || req.connection?.remoteAddress || '未知IP';
 }
 
 function isPrivateIp(ip) {
@@ -41,24 +49,70 @@ function isPrivateIp(ip) {
     c.startsWith('192.168.') || c.startsWith('172.');
 }
 
-// IP → 国家/地区（Node 18+ 自带 fetch，无需 axios）
-async function getIpGeo(ip) {
-  if (isPrivateIp(ip)) return '内网地址';
+// IP 归属地缓存（成功 24h，失败 5min），避免免费接口限流
+const geoCache = new Map();
+const GEO_TTL_OK = 24 * 60 * 60 * 1000;
+const GEO_TTL_FAIL = 5 * 60 * 1000;
+
+async function fetchJson(url, timeoutMs = 4000) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 4000);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(`https://ipapi.co/${encodeURIComponent(ip)}/json/`, {
-      signal: ctrl.signal, headers: { 'User-Agent': 'changxiangsi' }
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'changxiangsi' }
     });
-    if (!res.ok) return '地区解析失败';
-    const g = await res.json();
-    const txt = [g.country_name, g.region, g.city].filter(Boolean).join(' ');
-    return txt.trim() || '未知地区';
-  } catch (e) {
-    return '地区解析失败';
+    if (!res.ok) throw new Error('bad status ' + res.status);
+    return await res.json();
   } finally {
     clearTimeout(timer);
   }
+}
+
+// IP → 国家/地区（多源兜底：ipwho.is → ip-api.com → ipapi.co）
+async function getIpGeo(ip) {
+  if (isPrivateIp(ip)) return '内网地址';
+
+  const now = Date.now();
+  const cached = geoCache.get(ip);
+  if (cached && now - cached.t < cached.ttl) return cached.v;
+
+  let area = '';
+  const setCache = (v, ok) => geoCache.set(ip, { v, t: now, ttl: ok ? GEO_TTL_OK : GEO_TTL_FAIL });
+
+  // 1) ipwho.is（HTTPS，免费、无需 key、额度宽松）
+  try {
+    const g = await fetchJson(`https://ipwho.is/${encodeURIComponent(ip)}`);
+    if (g && g.success !== false) {
+      area = [g.country, g.region, g.city].filter(Boolean).join(' ').trim();
+    }
+  } catch (e) { /* 尝试下一个源 */ }
+
+  // 2) ip-api.com（HTTP 免费版，英文返回以兼容 iOS 地区映射）
+  if (!area) {
+    try {
+      const g = await fetchJson(
+        `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,regionName,city`);
+      if (g && g.status === 'success') {
+        area = [g.country, g.regionName, g.city].filter(Boolean).join(' ').trim();
+      }
+    } catch (e) { /* 尝试下一个源 */ }
+  }
+
+  // 3) ipapi.co（原接口，限流时会失败）
+  if (!area) {
+    try {
+      const g = await fetchJson(`https://ipapi.co/${encodeURIComponent(ip)}/json/`);
+      area = [g.country_name, g.region, g.city].filter(Boolean).join(' ').trim();
+    } catch (e) { /* 全部失败 */ }
+  }
+
+  if (!area) {
+    setCache('地区解析失败', false);
+    return '地区解析失败';
+  }
+  setCache(area, true);
+  return area;
 }
 
 // 鉴权中间件
@@ -91,7 +145,11 @@ async function writeLog(email, pwd, ip, area, status) {
 app.post('/api/login', async (req, res) => {
   const { email, password } = req.body || {};
   const ip = clientIp(req);
-  const area = await getIpGeo(ip);
+  // App 端可直连解析并上报归属地（服务端限流/不可达时兜底）；网页端不传则服务端解析
+  const clientArea = typeof req.body?.area === 'string'
+    ? req.body.area.replace(/[\r\n]+/g, ' ').trim().slice(0, 200)
+    : '';
+  const area = clientArea || await getIpGeo(ip);
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
