@@ -20,12 +20,12 @@ struct LoginView: View {
                 VStack(spacing: 22) {
                     Spacer(minLength: 16)
                     VStack(spacing: 12) {
-                        Image("LoginTitle")
+                        Image("LoginIcon")
                             .resizable()
-                            .scaledToFit()
-                            .frame(width: 250)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .shadow(color: Color.black.opacity(0.18), radius: 16, x: 0, y: 8)
+                            .scaledToFill()
+                            .frame(width: 116, height: 116)
+                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
                         Text(L("loginSub"))
                             .font(.system(size: 14))
                             .foregroundStyle(Theme.muted)

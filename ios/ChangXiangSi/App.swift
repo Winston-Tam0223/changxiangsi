@@ -7,14 +7,22 @@ struct ChangXiangSiApp: App {
     @StateObject private var lang = LanguageManager.shared
 
     init() {
-        // 导航栏完全透明、去掉底部分割线，与 pastel 背景融合
-        let navAppearance = UINavigationBarAppearance()
-        navAppearance.configureWithTransparentBackground()
-        navAppearance.shadowColor = .clear
+        // 顶部静止时导航透明、与 pastel 背景融合；滚动后出现暖白毛玻璃，
+        // 避免卡片钻到标题/状态栏下重合，同时不显示底部分割线。
+        let edgeAppearance = UINavigationBarAppearance()
+        edgeAppearance.configureWithTransparentBackground()
+        edgeAppearance.shadowColor = .clear
+
+        let standardAppearance = UINavigationBarAppearance()
+        standardAppearance.configureWithDefaultBackground()
+        standardAppearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterial)
+        standardAppearance.backgroundColor = UIColor(red: 1.0, green: 0.965, blue: 0.975, alpha: 0.72)
+        standardAppearance.shadowColor = .clear
+
         let navBar = UINavigationBar.appearance()
-        navBar.standardAppearance = navAppearance
-        navBar.scrollEdgeAppearance = navAppearance
-        navBar.compactAppearance = navAppearance
+        navBar.standardAppearance = standardAppearance
+        navBar.scrollEdgeAppearance = edgeAppearance
+        navBar.compactAppearance = standardAppearance
 
         // 隐藏列表右侧滚动条
         UIScrollView.appearance().showsVerticalScrollIndicator = false
