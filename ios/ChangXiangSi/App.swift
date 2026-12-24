@@ -7,9 +7,18 @@ struct ChangXiangSiApp: App {
     @StateObject private var lang = LanguageManager.shared
 
     init() {
-        // 去掉导航栏底部默认分割线，让标题与内容自然融合
-        let nav = UINavigationBar.appearance()
-        nav.shadowImage = UIImage()
+        // 导航栏完全透明、去掉底部分割线，与 pastel 背景融合
+        let navAppearance = UINavigationBarAppearance()
+        navAppearance.configureWithTransparentBackground()
+        navAppearance.shadowColor = .clear
+        let navBar = UINavigationBar.appearance()
+        navBar.standardAppearance = navAppearance
+        navBar.scrollEdgeAppearance = navAppearance
+        navBar.compactAppearance = navAppearance
+
+        // 隐藏列表右侧滚动条
+        UIScrollView.appearance().showsVerticalScrollIndicator = false
+        UIScrollView.appearance().showsHorizontalScrollIndicator = false
     }
 
     var body: some Scene {
