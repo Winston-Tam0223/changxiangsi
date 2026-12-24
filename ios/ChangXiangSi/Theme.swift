@@ -273,7 +273,11 @@ struct PrimaryButton: View {
     var action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            // 加载中忽略重复点击，但不使用系统 disabled（避免自定义黑底被自动压灰）
+            guard !loading else { return }
+            action()
+        } label: {
             HStack(spacing: 8) {
                 if loading { ProgressView().tint(.white) }
                 Text(title)
@@ -287,7 +291,6 @@ struct PrimaryButton: View {
             .shadow(color: Color.black.opacity(0.20), radius: 14, x: 0, y: 8)
         }
         .buttonStyle(PressScale())
-        .disabled(loading)
     }
 }
 
