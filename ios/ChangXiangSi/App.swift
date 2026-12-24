@@ -72,12 +72,6 @@ struct RootView: View {
 }
 
 struct LaunchScreen: View {
-    private var versionText: String {
-        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
-        return "v\(short) (\(build))"
-    }
-
     var body: some View {
         ZStack {
             Color(hex: 0xF6E7F0).ignoresSafeArea()
@@ -85,17 +79,6 @@ struct LaunchScreen: View {
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
-
-            VStack {
-                Spacer()
-                Text(versionText)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Color.black.opacity(0.55))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(Color.white.opacity(0.72)))
-                    .padding(.bottom, 26)
-            }
         }
     }
 }
