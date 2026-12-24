@@ -118,7 +118,7 @@ struct FloatingTabBar: View {
             RoundedRectangle(cornerRadius: 30)
                 .stroke(Color.black.opacity(0.06), lineWidth: 1)
         )
-        .shadow(color: Color.black.opacity(0.10), radius: 20, x: 0, y: 10)
+        .shadow(color: Color.black.opacity(0.08), radius: 16, x: 0, y: 8)
         .padding(.horizontal, 16)
         .padding(.bottom, 10)
     }

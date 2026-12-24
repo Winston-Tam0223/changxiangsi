@@ -112,13 +112,13 @@ enum Theme {
     static let badgeMemberBg = Color(hex: 0xEEF1F5)
     static let badgeMemberBorder = Color(hex: 0xDDE3EA)
 
-    /// 原生 TabBar 浅色外观（实际使用自定义悬浮栏，仅作兜底）
+    /// 原生 TabBar 完全透明（实际使用自定义悬浮栏，避免底部安全区出现白底）
     static func configureTabBar() {
         let appearance = UITabBarAppearance()
         appearance.configureWithTransparentBackground()
-        appearance.backgroundEffect = UIBlurEffect(style: .systemThinMaterialLight)
-        appearance.backgroundColor = UIColor.white.withAlphaComponent(0.7)
-        appearance.shadowColor = UIColor.black.withAlphaComponent(0.08)
+        appearance.backgroundEffect = nil
+        appearance.backgroundColor = .clear
+        appearance.shadowColor = .clear
 
         let normal = UIColor(hex: 0x9C9CAE)
         let selected = UIColor(hex: 0x17171F)
@@ -130,6 +130,11 @@ enum Theme {
 
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
+        UITabBar.appearance().backgroundColor = .clear
+        UITabBar.appearance().shadowImage = UIImage()
+
+        // 清掉 TabBarController 根视图的不透明白底，让全局渐变铺到 Home 指示条区域
+        UIView.appearance(whenContainedInInstancesOf: [UITabBarController.self]).backgroundColor = .clear
     }
 }
 
