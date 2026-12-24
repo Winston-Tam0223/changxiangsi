@@ -276,21 +276,8 @@ struct PrimaryButton: View {
             .padding(.vertical, 16)
             .padding(.horizontal, 26)
             .foregroundStyle(.white)
-            .background(
-                Capsule()
-                    .fill(Theme.primaryGradient)
-                    .background(.ultraThinMaterial, in: Capsule())
-            )
-            .overlay(
-                Capsule()
-                    .stroke(Color.white.opacity(0.16), lineWidth: 1)
-            )
-            .overlay(
-                Capsule()
-                    .fill(Theme.topSheen)
-                    .allowsHitTesting(false)
-            )
-            .shadow(color: Color.black.opacity(0.24), radius: 16, x: 0, y: 10)
+            .background(Capsule().fill(Color.black))
+            .shadow(color: Color.black.opacity(0.20), radius: 14, x: 0, y: 8)
         }
         .buttonStyle(PressScale())
         .disabled(loading)
@@ -333,7 +320,7 @@ struct SmallButton: View {
     }
     private var background: some ShapeStyle {
         switch kind {
-        case .primary: return AnyShapeStyle(Theme.primaryGradient)
+        case .primary: return AnyShapeStyle(Color.black)
         case .danger: return AnyShapeStyle(Theme.badgeOffBg.opacity(0.85))
         case .plain: return AnyShapeStyle(Color.white.opacity(0.78))
         }
@@ -342,7 +329,7 @@ struct SmallButton: View {
         switch kind {
         case .plain: return Theme.accentLine
         case .danger: return Theme.badgeOffBorder
-        case .primary: return Color.white.opacity(0.16)
+        case .primary: return Color.clear
         }
     }
     private var shadow: Color {
