@@ -57,6 +57,16 @@ struct MainTabView: View {
                 FloatingTabBar(items: items, selection: $router.selected) {
                     router.requestHomeRefresh()
                 }
+                // 恢复底部白色安全区色块（含 Home 指示条区域），顶部分割线
+                .background(
+                    Color.white
+                        .ignoresSafeArea(edges: .bottom)
+                )
+                .overlay(alignment: .top) {
+                    Rectangle()
+                        .fill(Color.black.opacity(0.06))
+                        .frame(height: 1)
+                }
             }
         }
     }

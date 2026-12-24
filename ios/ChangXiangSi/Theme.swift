@@ -287,10 +287,12 @@ struct PrimaryButton: View {
             .padding(.vertical, 16)
             .padding(.horizontal, 26)
             .foregroundStyle(.white)
-            .background(Capsule().fill(Color.black))
+            .background(Capsule().fill(Color(hex: 0x14141A)))
             .shadow(color: Color.black.opacity(0.20), radius: 14, x: 0, y: 8)
         }
-        .buttonStyle(PressScale())
+        .buttonStyle(.plain)
+        .disabled(false)
+        .opacity(1)
     }
 }
 
@@ -314,7 +316,9 @@ struct SmallButton: View {
                 )
                 .shadow(color: shadow, radius: 9, x: 0, y: 5)
         }
-        .buttonStyle(PressScale())
+        .buttonStyle(.plain)
+        .disabled(false)
+        .opacity(1)
     }
 
     private var foreground: Color {
@@ -326,7 +330,7 @@ struct SmallButton: View {
     }
     private var background: some ShapeStyle {
         switch kind {
-        case .primary: return AnyShapeStyle(Color.black)
+        case .primary: return AnyShapeStyle(Color(hex: 0x14141A))
         case .danger: return AnyShapeStyle(Theme.badgeOffBg)
         case .plain: return AnyShapeStyle(Color(hex: 0xE9E9F0))
         }

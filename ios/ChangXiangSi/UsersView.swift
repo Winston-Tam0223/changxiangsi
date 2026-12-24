@@ -190,7 +190,9 @@ struct UsersView: View {
                         .stroke(danger ? Theme.badgeOffBorder : Theme.accentLine, lineWidth: 1)
                 )
         }
-        .buttonStyle(PressScale())
+        .buttonStyle(.plain)
+        .disabled(false)
+        .opacity(1)
     }
 
     // MARK: 可见任务弹层
