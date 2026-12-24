@@ -48,7 +48,7 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
-            .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now = $0 }
+            .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { if router.selected == 0 { now = $0 } }
             .task { await load() }
             .onChange(of: router.selected) { newTab in
                 // 从管理员页保存成功切回首页时自动刷新
@@ -88,6 +88,9 @@ struct HomeView: View {
                         .foregroundStyle(Theme.textMd)
                     Text("\(L("tzInfo"))\(TimeZone.current.identifier)")
                         .font(.system(size: 13))
+                        .foregroundStyle(Theme.textLo)
+                    Text("构建 \(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-")")
+                        .font(.system(size: 11))
                         .foregroundStyle(Theme.textLo)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

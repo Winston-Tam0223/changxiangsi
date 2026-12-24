@@ -157,35 +157,13 @@ extension UIColor {
     }
 }
 
-// MARK: - 浅色 pastel 弥散背景
+// MARK: - 背景
+// 实色 pastel 背景。曾用多层径向/线性渐变铺满全屏垫在滚动内容之下，
+// 滑动时整卡/按钮底色间歇丢失，疑似渐变层参与合成所致，先改实色排除。
 struct AppBackground: View {
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                LinearGradient(
-                    colors: [Theme.bg0, Theme.bg1, Theme.bgEnd],
-                    startPoint: .topLeading, endPoint: .bottomTrailing)
-
-                RadialGradient(
-                    colors: [Color(hex: 0xFFD9C4).opacity(0.55), .clear],
-                    center: UnitPoint(x: 0.10, y: 0.02),
-                    startRadius: 0, endRadius: 420)
-                RadialGradient(
-                    colors: [Color(hex: 0xF7CDE6).opacity(0.50), .clear],
-                    center: UnitPoint(x: 0.95, y: 0.10),
-                    startRadius: 0, endRadius: 460)
-                RadialGradient(
-                    colors: [Color(hex: 0xD6C8F7).opacity(0.55), .clear],
-                    center: UnitPoint(x: 0.5, y: 1.05),
-                    startRadius: 0, endRadius: 520)
-                RadialGradient(
-                    colors: [Color(hex: 0xCDE3FF).opacity(0.35), .clear],
-                    center: UnitPoint(x: 1.0, y: 0.85),
-                    startRadius: 0, endRadius: 380)
-            }
-            .frame(width: geo.size.width, height: geo.size.height)
-        }
-        .ignoresSafeArea()
+        Color(hex: 0xF3E6EF)
+            .ignoresSafeArea()
     }
 }
 

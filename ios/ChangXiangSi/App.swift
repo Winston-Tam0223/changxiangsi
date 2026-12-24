@@ -8,16 +8,16 @@ struct ChangXiangSiApp: App {
     @StateObject private var router = TabRouter()
 
     init() {
-        // 顶部静止时导航透明、与 pastel 背景融合；滚动后出现暖白毛玻璃，
-        // 避免卡片钻到标题/状态栏下重合，同时不显示底部分割线。
+        // 导航栏实色不透明、无模糊材质：毛玻璃盖在滚动内容上疑似参与
+        // 离屏合成导致滑动时卡片/按钮底色丢失，先改实色排除。
         let edgeAppearance = UINavigationBarAppearance()
-        edgeAppearance.configureWithTransparentBackground()
+        edgeAppearance.configureWithOpaqueBackground()
+        edgeAppearance.backgroundColor = UIColor(hex: 0xF3E6EF)
         edgeAppearance.shadowColor = .clear
 
         let standardAppearance = UINavigationBarAppearance()
-        standardAppearance.configureWithDefaultBackground()
-        standardAppearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterial)
-        standardAppearance.backgroundColor = UIColor(red: 1.0, green: 0.965, blue: 0.975, alpha: 0.72)
+        standardAppearance.configureWithOpaqueBackground()
+        standardAppearance.backgroundColor = UIColor(hex: 0xF3E6EF)
         standardAppearance.shadowColor = .clear
 
         let navBar = UINavigationBar.appearance()
