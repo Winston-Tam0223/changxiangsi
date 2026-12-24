@@ -15,13 +15,13 @@ struct MainTabView: View {
 
     private var items: [TabItem] {
         var list = [
-            TabItem(tag: 0, icon: "clock.fill", title: L("timePublish"))
+            TabItem(tag: 0, icon: "clock", title: L("timePublish"))
         ]
         if auth.user?.isAdmin == true {
             list.append(contentsOf: [
                 TabItem(tag: 1, icon: "list.bullet.rectangle", title: L("adminPanel")),
-                TabItem(tag: 2, icon: "person.2.fill", title: L("userManage")),
-                TabItem(tag: 3, icon: "doc.text.fill", title: L("loginLog"))
+                TabItem(tag: 2, icon: "person.2", title: L("userManage")),
+                TabItem(tag: 3, icon: "doc.text", title: L("loginLog"))
             ])
         }
         return list
@@ -49,34 +49,34 @@ struct MainTabView: View {
     }
 }
 
-// MARK: - 悬浮玻璃底部栏（参考视频：深色毛玻璃 + 弹性胶囊选中）
+// MARK: - 悬浮白色玻璃底栏（图标在上、文字在下；选中黑色大胶囊）
 struct FloatingTabBar: View {
     let items: [TabItem]
     @Binding var selection: Int
     @Namespace private var pillNS
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             ForEach(items) { item in
                 let active = selection == item.tag
                 Button {
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.74)) {
                         selection = item.tag
                     }
                 } label: {
-                    HStack(spacing: 6) {
+                    VStack(spacing: 4) {
                         Image(systemName: item.icon)
-                            .font(.system(size: 18, weight: active ? .semibold : .regular))
-                        if active {
-                            Text(item.title)
-                                .font(.system(size: 12.5, weight: .semibold))
-                                .fixedSize()
-                                .transition(.opacity.combined(with: .move(edge: .leading)))
-                        }
+                            .font(.system(size: 21, weight: active ? .medium : .regular))
+                            .symbolRenderingMode(.monochrome)
+                            .frame(height: 24)
+                        Text(item.title)
+                            .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                            .lineLimit(1)
+                            .fixedSize()
                     }
-                    .foregroundStyle(active ? Theme.textHi : Theme.textLo)
-                    .padding(.horizontal, active ? 15 : 12)
-                    .padding(.vertical, 11)
+                    .foregroundStyle(active ? Color.white : Theme.textHi.opacity(0.72))
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 9)
                     .background {
                         if active {
                             Capsule()
@@ -84,27 +84,28 @@ struct FloatingTabBar: View {
                                 .background(.ultraThinMaterial, in: Capsule())
                                 .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
                                 .overlay(Capsule().fill(Theme.topSheen).allowsHitTesting(false))
-                                .shadow(color: Color.black.opacity(0.28), radius: 12, x: 0, y: 7)
+                                .shadow(color: Color.black.opacity(0.26), radius: 13, x: 0, y: 8)
                                 .matchedGeometryEffect(id: "activePill", in: pillNS)
                         }
                     }
                 }
                 .buttonStyle(.plain)
                 .frame(maxWidth: .infinity)
+                .accessibilityLabel(item.title)
             }
         }
-        .padding(7)
+        .padding(8)
         .background(
-            RoundedRectangle(cornerRadius: 27)
+            RoundedRectangle(cornerRadius: 30)
                 .fill(Theme.tabBarGradient)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 27))
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 30))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 27)
+            RoundedRectangle(cornerRadius: 30)
                 .stroke(Theme.edgeStroke, lineWidth: 1)
         )
-        .shadow(color: .black.opacity(0.5), radius: 24, x: 0, y: 14)
-        .padding(.horizontal, 14)
+        .shadow(color: Color.black.opacity(0.12), radius: 24, x: 0, y: 12)
+        .padding(.horizontal, 16)
         .padding(.bottom, 10)
     }
 }
