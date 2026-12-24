@@ -108,6 +108,9 @@ enum Theme {
     static let badgeWarnFg = Color(hex: 0xA96E12)
     static let badgeWarnBg = Color(hex: 0xFBEDD0)
     static let badgeWarnBorder = Color(hex: 0xF1DCAE)
+    static let badgeMemberFg = Color(hex: 0x5B6472)
+    static let badgeMemberBg = Color(hex: 0xEEF1F5)
+    static let badgeMemberBorder = Color(hex: 0xDDE3EA)
 
     /// 原生 TabBar 浅色外观（实际使用自定义悬浮栏，仅作兜底）
     static func configureTabBar() {
@@ -408,7 +411,7 @@ struct Field: View {
 
 // MARK: - 徽标（pastel 彩色胶囊）
 struct Badge: View {
-    enum Kind { case on, off, admin, warn }
+    enum Kind { case on, off, admin, warn, member }
     let text: String
     var kind: Kind = .on
 
@@ -440,6 +443,7 @@ struct Badge: View {
         case .off: return Theme.badgeOffFg
         case .admin: return Theme.badgeAdminFg
         case .warn: return Theme.badgeWarnFg
+        case .member: return Theme.badgeMemberFg
         }
     }
     private var bg: Color {
@@ -448,6 +452,7 @@ struct Badge: View {
         case .off: return Theme.badgeOffBg
         case .admin: return Theme.badgeAdminBg
         case .warn: return Theme.badgeWarnBg
+        case .member: return Theme.badgeMemberBg
         }
     }
     private var border: Color {
@@ -456,6 +461,7 @@ struct Badge: View {
         case .off: return Theme.badgeOffBorder
         case .admin: return Theme.badgeAdminBorder
         case .warn: return Theme.badgeWarnBorder
+        case .member: return Theme.badgeMemberBorder
         }
     }
 }

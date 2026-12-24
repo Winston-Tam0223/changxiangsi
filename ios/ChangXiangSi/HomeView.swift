@@ -52,14 +52,25 @@ struct HomeView: View {
         let displayName = (auth.user?.name?.isEmpty == false) ? (auth.user?.name ?? "") : (auth.user?.email ?? "")
         let email = auth.user?.email ?? ""
         let isAdmin = auth.user?.isAdmin == true
+        // 仅盟主本人显示「欢迎盟主」；其他成员显示其设置的名称，未设置名称时显示通用欢迎语
+        let trimmedName = auth.user?.name?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hasName = trimmedName?.isEmpty == false
+        let isLeader = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "1757349561@qq.com"
+        let welcomeText: String = {
+            if isLeader { return L("welcomeLeader") }
+            if hasName, let n = trimmedName { return String(format: L("welcomeUser"), n) }
+            return L("welcomeBack")
+        }()
         // 管理员头像固定显示 Admin，普通用户显示 Other
         let avatarText = isAdmin ? "Admin" : "Other"
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(L("welcomeLeader"))
+                    Text(welcomeText)
                         .font(.system(size: 27, weight: .bold))
                         .foregroundStyle(Theme.textHi)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     Text("\(L("currentUser"))\(email)")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.textMd)
@@ -106,8 +117,10 @@ struct HomeView: View {
                             .font(.system(size: 12.5))
                             .foregroundStyle(Theme.textMd)
                             .lineLimit(1)
-                        if auth.user?.isAdmin == true {
+                        if isAdmin {
                             Badge(text: L("admin"), kind: .admin)
+                        } else {
+                            Badge(text: L("member"), kind: .member)
                         }
                     }
                 }

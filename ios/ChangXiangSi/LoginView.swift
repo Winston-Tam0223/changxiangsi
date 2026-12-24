@@ -85,7 +85,7 @@ struct LoginView: View {
 
             if countdown != nil { successOverlay }
         }
-        .overlay(alignment: .topLeading) {
+        .overlay(alignment: .topTrailing) {
             Button { showSettings = true } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 19, weight: .medium))
@@ -97,7 +97,7 @@ struct LoginView: View {
                     .shadow(color: Theme.shadowSoft, radius: 10, x: 0, y: 5)
             }
             .buttonStyle(PressScale())
-            .padding(.leading, 16)
+            .padding(.trailing, 16)
             .padding(.top, 8)
         }
         .alert(L("forgotPwd"), isPresented: $showForgot) {
