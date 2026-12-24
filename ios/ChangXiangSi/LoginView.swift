@@ -11,6 +11,7 @@ struct LoginView: View {
     @State private var errorMsg: String?
     @State private var countdown: Int?
     @State private var showForgot = false
+    @State private var showSettings = false
 
     var body: some View {
         ZStack {
@@ -84,6 +85,21 @@ struct LoginView: View {
 
             if countdown != nil { successOverlay }
         }
+        .overlay(alignment: .topLeading) {
+            Button { showSettings = true } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(Theme.textHi)
+                    .frame(width: 46, height: 46)
+                    .background(Circle().fill(Theme.glass))
+                    .background(.ultraThinMaterial, in: Circle())
+                    .overlay(Circle().stroke(Theme.edgeStroke, lineWidth: 1))
+                    .shadow(color: Theme.shadowSoft, radius: 10, x: 0, y: 5)
+            }
+            .buttonStyle(PressScale())
+            .padding(.leading, 16)
+            .padding(.top, 8)
+        }
         .alert(L("forgotPwd"), isPresented: $showForgot) {
             Button(L("save"), role: .cancel) {}
         } message: {
@@ -96,6 +112,9 @@ struct LoginView: View {
             if password.isEmpty, let p = auth.savedPassword { password = p }
             remember = auth.remember
             GeoService.prefetch()
+        }
+        .sheet(isPresented: $showSettings) {
+            SettingsView(preLogin: true)
         }
     }
 

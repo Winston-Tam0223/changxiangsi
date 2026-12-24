@@ -5,6 +5,9 @@ struct SettingsView: View {
     @ObservedObject var lang = LanguageManager.shared
     @Environment(\.dismiss) private var dismiss
 
+    /// 登录前从登录页打开时为 true：隐藏「退出登录」等登录后操作
+    var preLogin: Bool = false
+
     @State private var server = UserDefaults.standard.string(forKey: "server_base") ?? APIClient.defaultBase
     @State private var savedTip = false
     @State private var confirmLogout = false
@@ -53,8 +56,10 @@ struct SettingsView: View {
                         }
                         .card()
 
-                        GhostButton(title: L("logout"), danger: true) { confirmLogout = true }
-                            .frame(maxWidth: .infinity)
+                        if !preLogin {
+                            GhostButton(title: L("logout"), danger: true) { confirmLogout = true }
+                                .frame(maxWidth: .infinity)
+                        }
                     }
                     .padding(16)
                 }
