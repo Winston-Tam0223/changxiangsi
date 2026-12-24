@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct TabItem: Identifiable {
-    let id = UUID()
+    // 用 tag 做稳定身份，避免每次 body 求值都生成新 UUID 导致整栏重建
+    var id: Int { tag }
     let tag: Int
     let icon: String
     let title: String

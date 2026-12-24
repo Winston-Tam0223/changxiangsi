@@ -1,10 +1,19 @@
 import SwiftUI
 
 struct TaskDraft: Identifiable, Equatable {
-    let id = UUID()
+    // 身份必须稳定：已保存任务用服务端 id，load() 后不重建整卡；
+    // 只有新建未保存的草稿才生成一次性 id。
+    let id: String
     var serverId: Int?
     var name: String
     var date: Date
+
+    init(serverId: Int?, name: String, date: Date) {
+        self.id = serverId.map { "task-\($0)" } ?? "new-\(UUID().uuidString)"
+        self.serverId = serverId
+        self.name = name
+        self.date = date
+    }
 }
 
 struct TaskAdminView: View {
@@ -109,7 +118,7 @@ struct TaskAdminView: View {
     }
 
     // 按 id 取可写绑定
-    private func binding<V>(for id: UUID, keyPath: WritableKeyPath<TaskDraft, V>, fallback: V) -> Binding<V> {
+    private func binding<V>(for id: String, keyPath: WritableKeyPath<TaskDraft, V>, fallback: V) -> Binding<V> {
         Binding(
             get: { drafts.first(where: { $0.id == id })?[keyPath: keyPath] ?? fallback },
             set: { newValue in

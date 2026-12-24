@@ -50,8 +50,8 @@ enum Theme {
     // 玻璃 / 边框（浅色磨砂）
     static let glass = Color.white.opacity(0.62)
     static let glassHi = Color.white.opacity(0.82)
-    static let fieldBg = Color(hex: 0xF2F2F7).opacity(0.9)
-    static let fieldFocusBg = Color.white.opacity(0.95)
+    static let fieldBg = Color(hex: 0xF2F2F7)
+    static let fieldFocusBg = Color.white
     static let accentLine = Color(hex: 0xE9E9F1)
     static let accentSoft = Color(hex: 0x17171F).opacity(0.06)
     static let accentGlow = Color(hex: 0x17171F).opacity(0.12)
@@ -199,15 +199,16 @@ struct GlassCardModifier: ViewModifier {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // 滚动列表内的卡片只用实色填充 + 实色描边，不用渐变/阴影：
+            // 阴影与渐变会让整卡走离屏合成，滑动时出现整卡/按钮底色间歇丢失。
             .background(
                 RoundedRectangle(cornerRadius: radius)
-                    .fill(Theme.glassGradient)
+                    .fill(Color(hex: 0xF9F8F8))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius)
-                    .stroke(Theme.edgeStroke, lineWidth: 1)
+                    .stroke(Color(hex: 0xE7E7F0), lineWidth: 1)
             )
-            .shadow(color: shadow ? Theme.shadowMd : .clear, radius: 14, x: 0, y: 8)
     }
 }
 
@@ -266,7 +267,71 @@ struct GlassIconButton: View {
     }
 }
 
-// MARK: - 主按钮：深色玻璃胶囊（参考图黑色 CTA）
+// MARK: - UIKit 实心按钮
+// 底色直接画在 UIButton 自身的 layer.backgroundColor 上，与标题同一图层，
+// 不再依赖 SwiftUI Shape 填充层在滚动合成时的绘制，避免滑动时底色间歇丢失、只剩文字。
+final class SolidUIButton: UIButton {
+    var capsule: Bool = false { didSet { setNeedsLayout() } }
+    var fixedCornerRadius: CGFloat = 12 { didSet { setNeedsLayout() } }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.cornerRadius = capsule ? bounds.height / 2 : fixedCornerRadius
+    }
+}
+
+struct SolidUIKitButton: UIViewRepresentable {
+    let title: String
+    let background: UIColor
+    let foreground: UIColor
+    var fontSize: CGFloat = 15
+    var capsule: Bool = false
+    var cornerRadius: CGFloat = 12
+    var horizontalPadding: CGFloat = 20
+    var verticalPadding: CGFloat = 11
+    var fullWidth: Bool = false
+    var isEnabled: Bool = true
+    var action: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(action: action) }
+
+    func makeUIView(context: Context) -> SolidUIButton {
+        let button = SolidUIButton(type: .custom)
+        button.addTarget(context.coordinator, action: #selector(Coordinator.tap), for: .touchUpInside)
+        button.adjustsImageWhenHighlighted = false
+        button.showsTouchWhenHighlighted = false
+        button.clipsToBounds = true
+        button.titleLabel?.lineBreakMode = .byTruncatingTail
+        button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return button
+    }
+
+    func updateUIView(_ button: SolidUIButton, context: Context) {
+        context.coordinator.action = action
+        button.setTitle(title, for: .normal)
+        for state: UIControl.State in [.normal, .highlighted, .disabled, .selected] {
+            button.setTitleColor(foreground, for: state)
+        }
+        button.titleLabel?.font = .systemFont(ofSize: fontSize, weight: .semibold)
+        button.backgroundColor = background
+        button.capsule = capsule
+        button.fixedCornerRadius = cornerRadius
+        button.contentEdgeInsets = UIEdgeInsets(
+            top: verticalPadding, left: horizontalPadding,
+            bottom: verticalPadding, right: horizontalPadding)
+        button.isEnabled = isEnabled
+        button.setContentHuggingPriority(fullWidth ? UILayoutPriority(1) : .defaultHigh, for: .horizontal)
+        button.accessibilityLabel = title
+    }
+
+    final class Coordinator: NSObject {
+        var action: () -> Void
+        init(action: @escaping () -> Void) { self.action = action }
+        @objc func tap() { action() }
+    }
+}
+
+// MARK: - 主按钮：近黑实心（参考图黑色 CTA）
 struct PrimaryButton: View {
     let title: String
     var loading: Bool = false
@@ -274,26 +339,21 @@ struct PrimaryButton: View {
     var action: () -> Void
 
     var body: some View {
-        Button {
+        SolidUIKitButton(
+            title: title,
+            background: UIColor(hex: 0x17171F),
+            foreground: .white,
+            fontSize: 16,
+            cornerRadius: 12,
+            horizontalPadding: 22,
+            verticalPadding: 15,
+            fullWidth: fullWidth,
+            isEnabled: !loading
+        ) {
             guard !loading else { return }
             action()
-        } label: {
-            HStack(spacing: 8) {
-                if loading { ProgressView().tint(.white) }
-                Text(title)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
-            .frame(maxWidth: fullWidth ? .infinity : nil)
-            .padding(.vertical, 15)
-            .padding(.horizontal, 22)
         }
-        .buttonStyle(.plain)
         .frame(maxWidth: fullWidth ? .infinity : nil)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(hex: 0x17171F))
-        )
     }
 }
 
@@ -354,16 +414,15 @@ struct GhostButton: View {
     var danger: Bool = false
     var action: () -> Void
     var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(danger ? Theme.danger : .white)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 11)
-        }
-        .buttonStyle(.plain)
-        .background(
-            Capsule().fill(danger ? Theme.badgeOffBg : Color(hex: 0x1C1C22))
+        SolidUIKitButton(
+            title: title,
+            background: danger ? UIColor(hex: 0xFDE3E1) : UIColor(hex: 0x1C1C22),
+            foreground: danger ? UIColor(hex: 0xE05A52) : .white,
+            fontSize: 15,
+            capsule: true,
+            horizontalPadding: 20,
+            verticalPadding: 11,
+            action: action
         )
     }
 }
@@ -409,16 +468,15 @@ struct Field: View {
             }
             .padding(.horizontal, 15)
             .frame(minHeight: minHeight)
+            // 实色底，不叠材质模糊/阴影，避免滚动卡片内出现离屏合成层
             .background(
                 RoundedRectangle(cornerRadius: 14)
                     .fill(focused ? Theme.fieldFocusBg : Theme.fieldBg)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
                     .stroke(focused ? Theme.ink.opacity(0.55) : Theme.accentLine, lineWidth: 1)
             )
-            .shadow(color: focused ? Color.black.opacity(0.08) : .clear, radius: 10, x: 0, y: 4)
             .focused($focused)
         }
     }

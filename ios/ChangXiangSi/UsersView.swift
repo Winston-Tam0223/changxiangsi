@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // 文本输入弹层（改名 / 重置密码）
 struct TextInputSheet: View {
@@ -184,19 +185,18 @@ struct UsersView: View {
     }
 
     private func actionBtn(_ title: String, danger: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(danger ? Theme.danger : Color(hex: 0x1C1C22))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 13)
-        }
-        .buttonStyle(.plain)
-        .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(danger ? Theme.badgeOffBg : Color(hex: 0xD2D2D8))
+        SolidUIKitButton(
+            title: title,
+            background: danger ? UIColor(hex: 0xFDE3E1) : UIColor(hex: 0xD2D2D8),
+            foreground: danger ? UIColor(hex: 0xE05A52) : UIColor(hex: 0x1C1C22),
+            fontSize: 14,
+            cornerRadius: 12,
+            horizontalPadding: 8,
+            verticalPadding: 13,
+            fullWidth: true,
+            action: action
         )
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: 可见任务弹层
