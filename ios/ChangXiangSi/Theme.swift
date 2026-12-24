@@ -83,7 +83,7 @@ enum Theme {
         startPoint: .top, endPoint: .bottom)
 
     // 圆角（参考图大圆角）
-    static let radiusLg: CGFloat = 28
+    static let radiusLg: CGFloat = 24
     static let radiusMd: CGFloat = 20
     static let radiusSm: CGFloat = 16
     static let loginRadius: CGFloat = 28
@@ -93,7 +93,7 @@ enum Theme {
     static let shadowMd = Color.black.opacity(0.09)
     static let shadowSoft = Color.black.opacity(0.06)
 
-    static let corner: CGFloat = 28
+    static let corner: CGFloat = 24
     static let pad: CGFloat = 18
 
     // 彩色状态徽标（pastel 底 + 深字）
@@ -259,13 +259,11 @@ struct GlassIconButton: View {
                 .frame(width: size, height: size)
                 .background(
                     Circle()
-                        .fill(filled ? Color(hex: 0x1C1C22) : Color.white.opacity(0.38))
+                        .fill(filled ? Color(hex: 0x1C1C22) : Color.white)
                 )
-                .background(.ultraThinMaterial, in: Circle())
                 .overlay(
-                    Circle().stroke(Color.white.opacity(filled ? 0.16 : 0.75), lineWidth: 1)
+                    Circle().stroke(Color(hex: 0xEDEAF2), lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(0.10), radius: 12, x: 0, y: 6)
         }
         .buttonStyle(PressScale())
     }
@@ -295,6 +293,7 @@ struct SolidUIKitButton: UIViewRepresentable {
     var verticalPadding: CGFloat = 11
     var fullWidth: Bool = false
     var isEnabled: Bool = true
+    var border: UIColor? = nil
     var action: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(action: action) }
@@ -318,6 +317,8 @@ struct SolidUIKitButton: UIViewRepresentable {
         }
         button.titleLabel?.font = .systemFont(ofSize: fontSize, weight: .semibold)
         button.backgroundColor = background
+        button.layer.borderWidth = border == nil ? 0 : 1
+        button.layer.borderColor = border?.cgColor
         button.capsule = capsule
         button.fixedCornerRadius = cornerRadius
         button.contentEdgeInsets = UIEdgeInsets(
@@ -426,6 +427,7 @@ struct GhostButton: View {
             capsule: true,
             horizontalPadding: 20,
             verticalPadding: 11,
+            border: danger ? UIColor(hex: 0xF8C9C5) : nil,
             action: action
         )
     }
@@ -552,7 +554,8 @@ struct ToastView: View {
             .foregroundStyle(Theme.textHi)
             .padding(.horizontal, 26)
             .padding(.vertical, 13)
-            .liquidGlass(radius: 999)
+            .background(Capsule().fill(Color.white))
+            .overlay(Capsule().stroke(Color(hex: 0xEDEAF2), lineWidth: 1))
             .padding(.top, 12)
     }
 }

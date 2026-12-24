@@ -111,7 +111,8 @@ struct FloatingTabBar: View {
             }
         }
         .padding(8)
-        .liquidGlass(radius: 36)
+        .background(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(Color.white))
+        .overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).stroke(Color(hex: 0xEDEAF2), lineWidth: 1))
         .padding(.horizontal, 16)
         .padding(.bottom, 10)
     }

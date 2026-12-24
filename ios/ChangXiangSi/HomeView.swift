@@ -73,8 +73,8 @@ struct HomeView: View {
             if hasName, let n = trimmedName { return String(format: L("welcomeUser"), n) }
             return L("welcomeBack")
         }()
-        // 管理员头像固定显示 Admin，普通用户显示 Other
-        let avatarText = isAdmin ? "Admin" : "Other"
+        // 头像显示名字首字（参考录屏：绿圆 + 首字）
+        let avatarText = String(displayName.prefix(1))
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -98,9 +98,10 @@ struct HomeView: View {
                 Button { showSettings = true } label: {
                     Image(systemName: "gearshape")
                         .font(.system(size: 19, weight: .medium))
-                        .foregroundStyle(Color.white)
+                        .foregroundStyle(Theme.textHi)
                         .frame(width: 48, height: 48)
-                        .background(Circle().fill(Color(hex: 0x1C1C22)))
+                        .background(Circle().fill(Color.white))
+                        .overlay(Circle().stroke(Color(hex: 0xEDEAF2), lineWidth: 1))
                 }
                 .buttonStyle(PressScale())
             }
@@ -108,12 +109,12 @@ struct HomeView: View {
             // 头像资料卡
             HStack(spacing: 14) {
                 Text(avatarText)
-                    .font(.system(size: avatarText.count > 1 ? 11 : 23, weight: .bold))
+                    .font(.system(size: 23, weight: .bold))
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
                     .foregroundStyle(.white)
                     .frame(width: 60, height: 60)
-                    .background(Circle().fill(Color(hex: 0x1C1C22)))
+                    .background(Circle().fill(Color(hex: 0x12965C)))
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(displayName)

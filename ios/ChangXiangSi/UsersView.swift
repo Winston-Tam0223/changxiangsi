@@ -187,13 +187,14 @@ struct UsersView: View {
     private func actionBtn(_ title: String, danger: Bool = false, action: @escaping () -> Void) -> some View {
         SolidUIKitButton(
             title: title,
-            background: danger ? UIColor(hex: 0xFDE3E1) : UIColor(hex: 0xE7E3F7),
+            background: danger ? UIColor(hex: 0xFDE3E1) : UIColor(hex: 0xD2D2D8),
             foreground: danger ? UIColor(hex: 0xE05A52) : UIColor(hex: 0x1C1C22),
             fontSize: 14,
-            cornerRadius: 16,
+            cornerRadius: 12,
             horizontalPadding: 8,
             verticalPadding: 13,
             fullWidth: true,
+            border: danger ? UIColor(hex: 0xF8C9C5) : nil,
             action: action
         )
         .frame(maxWidth: .infinity)

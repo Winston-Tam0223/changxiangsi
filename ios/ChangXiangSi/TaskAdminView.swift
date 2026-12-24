@@ -52,7 +52,7 @@ struct TaskAdminView: View {
                                     .foregroundStyle(Theme.primary)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
-                                    .background(RoundedRectangle(cornerRadius: 16).fill(Color(hex: 0xE7E3F7)))
+                                    .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xE8E6F2)))
                             }
 
                             PrimaryButton(title: L("saveAll"), loading: savingAll) {
