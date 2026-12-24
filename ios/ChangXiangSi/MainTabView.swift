@@ -74,17 +74,14 @@ struct FloatingTabBar: View {
                             .lineLimit(1)
                             .fixedSize()
                     }
-                    .foregroundStyle(active ? Color.white : Theme.textHi.opacity(0.72))
+                    .foregroundStyle(active ? Color.white : Color.black)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 9)
                     .background {
                         if active {
                             Capsule()
-                                .fill(Theme.primaryGradient)
-                                .background(.ultraThinMaterial, in: Capsule())
-                                .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
-                                .overlay(Capsule().fill(Theme.topSheen).allowsHitTesting(false))
-                                .shadow(color: Color.black.opacity(0.26), radius: 13, x: 0, y: 8)
+                                .fill(Color.black)
+                                .shadow(color: Color.black.opacity(0.22), radius: 10, x: 0, y: 6)
                                 .matchedGeometryEffect(id: "activePill", in: pillNS)
                         }
                     }
@@ -97,14 +94,13 @@ struct FloatingTabBar: View {
         .padding(8)
         .background(
             RoundedRectangle(cornerRadius: 30)
-                .fill(Theme.tabBarGradient)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 30))
+                .fill(Color.white)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 30)
-                .stroke(Theme.edgeStroke, lineWidth: 1)
+                .stroke(Color.black.opacity(0.06), lineWidth: 1)
         )
-        .shadow(color: Color.black.opacity(0.12), radius: 24, x: 0, y: 12)
+        .shadow(color: Color.black.opacity(0.10), radius: 20, x: 0, y: 10)
         .padding(.horizontal, 16)
         .padding(.bottom, 10)
     }

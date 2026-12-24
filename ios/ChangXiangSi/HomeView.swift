@@ -48,7 +48,7 @@ struct HomeView: View {
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(String(format: L("loginSuccessWelcome"), displayName))
+                    Text(L("welcomeLeader"))
                         .font(.system(size: 27, weight: .bold))
                         .foregroundStyle(Theme.textHi)
                     Text("\(L("currentUser"))\(email)")

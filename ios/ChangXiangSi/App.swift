@@ -35,16 +35,11 @@ struct RootView: View {
 struct LaunchScreen: View {
     var body: some View {
         ZStack {
-            AppBackground()
-            VStack(spacing: 16) {
-                Image("Logo")
-                    .resizable()
-                    .frame(width: 96, height: 96)
-                    .clipShape(RoundedRectangle(cornerRadius: 22))
-                Text(L("appTitle"))
-                    .font(.title2.bold())
-                    .foregroundStyle(Theme.text)
-            }
+            Color(hex: 0xF6E7F0).ignoresSafeArea()
+            Image("LaunchArt")
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
         }
     }
 }
