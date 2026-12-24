@@ -10,7 +10,6 @@ struct ChangXiangSiApp: App {
         // 去掉导航栏底部默认分割线，让标题与内容自然融合
         let nav = UINavigationBar.appearance()
         nav.shadowImage = UIImage()
-        nav.shadowColor = .clear
     }
 
     var body: some Scene {
