@@ -72,6 +72,7 @@ struct LoginView: View {
 
                         PrimaryButton(title: loading ? L("loggingIn") : L("loginBtn"),
                                       loading: loading) {
+                            dismissKeyboard()
                             Task { await doLogin() }
                         }
                     }
@@ -173,6 +174,14 @@ struct LoginView: View {
             .overlay(RoundedRectangle(cornerRadius: 26).stroke(Theme.edgeStroke))
             .shadow(color: Theme.shadowLg, radius: 30, x: 0, y: 20)
         }
+    }
+
+    /// 点击登录后收起键盘（无论校验是否通过都先收回）
+    private func dismissKeyboard() {
+        UIApplication.shared.sendAction(
+            #selector(UIResponder.resignFirstResponder),
+            to: nil, from: nil, for: nil
+        )
     }
 
     private func doLogin() async {
