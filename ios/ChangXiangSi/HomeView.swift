@@ -47,14 +47,8 @@ struct HomeView: View {
         let displayName = (auth.user?.name?.isEmpty == false) ? (auth.user?.name ?? "") : (auth.user?.email ?? "")
         let email = auth.user?.email ?? ""
         let isAdmin = auth.user?.isAdmin == true
-        // 管理员头像固定显示 Admin；普通用户优先取英文名首字母，中文名则回退到邮箱首字母
-        let avatarText: String = {
-            if isAdmin { return "Admin" }
-            if let latin = displayName.first(where: { $0.isASCII && $0.isLetter }) {
-                return String(latin).uppercased()
-            }
-            return String(email.prefix(1)).uppercased()
-        }()
+        // 管理员头像固定显示 Admin，普通用户显示 Other
+        let avatarText = isAdmin ? "Admin" : "Other"
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
