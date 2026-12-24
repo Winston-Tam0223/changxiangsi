@@ -11,6 +11,7 @@ struct TaskAdminView: View {
     @ObservedObject var lang = LanguageManager.shared
     @State private var drafts: [TaskDraft] = []
     @State private var loading = false
+    @State private var savingAll = false
     @State private var errorMsg: String?
     @State private var toast: String?
     @State private var pendingDelete: TaskDraft?
@@ -43,6 +44,11 @@ struct TaskAdminView: View {
                                     .background(Theme.primary.opacity(0.12))
                                     .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
+
+                            PrimaryButton(title: L("saveAll"), loading: savingAll) {
+                                Task { await saveAll() }
+                            }
+                            .padding(.top, 2)
                         }
                     }
                     .padding(.horizontal, 16)
@@ -132,6 +138,30 @@ struct TaskAdminView: View {
             let body = TaskPayload(id: d.serverId, name: d.name.trimmingCharacters(in: .whitespaces),
                                    targetBeijingTime: iso)
             try await APIClient.shared.send("/api/task", method: "POST", body: body)
+            show(L("savedOk"))
+            await load()
+        } catch let e as APIError { show(e.message) }
+        catch { show(L("errConn")) }
+    }
+
+    // 保存全部修改（与网页端一致：整组提交到 /api/tasks）
+    private func saveAll() async {
+        guard !savingAll else { return }
+        let trimmed = drafts.map { $0.name.trimmingCharacters(in: .whitespaces) }
+        guard trimmed.allSatisfy({ !$0.isEmpty }) else {
+            show(L("nameTimeRequired")); return
+        }
+        let payload = drafts.map {
+            TaskPayload(
+                id: $0.serverId,
+                name: $0.name.trimmingCharacters(in: .whitespaces),
+                targetBeijingTime: BJTime.isoBeijing(from: $0.date)
+            )
+        }
+        savingAll = true
+        defer { savingAll = false }
+        do {
+            try await APIClient.shared.send("/api/tasks", method: "POST", body: payload)
             show(L("savedOk"))
             await load()
         } catch let e as APIError { show(e.message) }
