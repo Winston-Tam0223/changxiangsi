@@ -24,55 +24,62 @@ struct LoginLogsView: View {
         NavigationStack {
             ZStack {
                 AppBackground()
-                VStack(spacing: 0) {
-                    // 筛选 + 操作
-                    VStack(spacing: 10) {
-                        Picker(L("allUsers"), selection: $filterEmail) {
-                            Text(L("allUsers")).tag("")
-                            ForEach(emails, id: \.self) { e in Text(e).tag(e) }
-                        }
-                        .pickerStyle(.menu)
-                        .tint(Theme.primary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                        HStack {
-                            if !filterEmail.isEmpty {
-                                GhostButton(title: L("deleteUserLogs"), danger: true) {
-                                    pendingDeleteEmail = filterEmail
-                                }
-                            }
-                            Spacer()
-                            if let url = csvURL {
-                                ShareLink(item: url) {
-                                    Label(L("exportCsv"), systemImage: "square.and.arrow.up")
-                                        .font(.system(size: 13, weight: .medium))
-                                        .foregroundStyle(Theme.primary)
-                                }
-                            }
-                        }
-                    }
-                    .padding(16)
-
-                    if loading && logs.isEmpty {
-                        Spacer(); ProgressView().tint(Theme.primary); Spacer()
-                    } else if let errorMsg, logs.isEmpty {
-                        Spacer()
+                ScrollView {
+                    VStack(spacing: 14) {
+                        // 筛选 + 操作（随内容一起滚动，避免顶部硬裁切）
                         VStack(spacing: 10) {
-                            Text(errorMsg).foregroundStyle(Theme.danger).font(.system(size: 13))
-                            GhostButton(title: L("refresh")) { Task { await load() } }
+                            Picker(L("allUsers"), selection: $filterEmail) {
+                                Text(L("allUsers")).tag("")
+                                ForEach(emails, id: \.self) { e in Text(e).tag(e) }
+                            }
+                            .pickerStyle(.menu)
+                            .tint(Theme.primary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                            HStack {
+                                if !filterEmail.isEmpty {
+                                    GhostButton(title: L("deleteUserLogs"), danger: true) {
+                                        pendingDeleteEmail = filterEmail
+                                    }
+                                }
+                                Spacer()
+                                if let url = csvURL {
+                                    ShareLink(item: url) {
+                                        Label(L("exportCsv"), systemImage: "square.and.arrow.up")
+                                            .font(.system(size: 13, weight: .medium))
+                                            .foregroundStyle(Theme.primary)
+                                    }
+                                }
+                            }
                         }
-                        Spacer()
-                    } else if filtered.isEmpty {
-                        Spacer(); Text(L("noLogs")).foregroundStyle(Theme.muted); Spacer()
-                    } else {
-                        ScrollView {
+                        .frame(maxWidth: .infinity)
+
+                        if loading && logs.isEmpty {
+                            Spacer(minLength: 60)
+                            ProgressView().tint(Theme.primary)
+                            Spacer(minLength: 60)
+                        } else if let errorMsg, logs.isEmpty {
+                            Spacer(minLength: 60)
+                            VStack(spacing: 10) {
+                                Text(errorMsg).foregroundStyle(Theme.danger).font(.system(size: 13))
+                                GhostButton(title: L("refresh")) { Task { await load() } }
+                            }
+                            Spacer(minLength: 60)
+                        } else if filtered.isEmpty {
+                            Spacer(minLength: 60)
+                            Text(L("noLogs")).foregroundStyle(Theme.muted)
+                            Spacer(minLength: 60)
+                        } else {
                             LazyVStack(spacing: 10) {
                                 ForEach(filtered) { r in logCard(r) }
                             }
-                            .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 104)
                         }
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 104)
                 }
+                .scrollIndicators(.hidden)
             }
             .navigationTitle(L("loginLogTitle"))
             .navigationBarTitleDisplayMode(.inline)
