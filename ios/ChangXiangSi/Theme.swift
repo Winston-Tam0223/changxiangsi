@@ -193,13 +193,12 @@ struct GlassCardModifier: ViewModifier {
             .background(
                 RoundedRectangle(cornerRadius: radius)
                     .fill(Theme.glassGradient)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius)
                     .stroke(Theme.edgeStroke, lineWidth: 1)
             )
-            .shadow(color: shadow ? Theme.shadowMd : .clear, radius: 20, x: 0, y: 12)
+            .shadow(color: shadow ? Theme.shadowMd : .clear, radius: 14, x: 0, y: 8)
     }
 }
 

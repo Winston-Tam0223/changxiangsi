@@ -41,6 +41,7 @@ struct ChangXiangSiApp: App {
 
 struct RootView: View {
     @EnvironmentObject var auth: AuthStore
+    @StateObject private var fpsMonitor = FPSMonitor()
 
     var body: some View {
         Group {
@@ -54,6 +55,12 @@ struct RootView: View {
         }
         .tint(Theme.primary)
         .scrollIndicators(.hidden)
+        .overlay(alignment: .bottomTrailing) {
+            FPSBadge(fps: fpsMonitor.fps)
+                .padding(.trailing, 14)
+                .padding(.bottom, 108)
+        }
+        .onAppear { fpsMonitor.start() }
     }
 }
 
