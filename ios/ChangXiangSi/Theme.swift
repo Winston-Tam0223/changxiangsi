@@ -281,13 +281,15 @@ struct PrimaryButton: View {
                 if loading { ProgressView().tint(.white) }
                 Text(title)
                     .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.white)
             }
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .padding(.vertical, 14)
-            .padding(.horizontal, 20)
-            .background(Theme.primary)
-            .foregroundStyle(.white)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .padding(.vertical, 15)
+            .padding(.horizontal, 22)
+            .background {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color(hex: 0x17171F))
+            }
         }
         .buttonStyle(.plain)
     }
