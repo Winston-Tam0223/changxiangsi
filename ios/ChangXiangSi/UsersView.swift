@@ -160,14 +160,22 @@ struct UsersView: View {
                     Text(L("notOperable")).font(.system(size: 11)).foregroundStyle(Theme.faint)
                 }
             } else {
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                    actionBtn(L("setName")) { renameTarget = u }
-                    actionBtn(L("setVisibleTasks")) { openVisible(u) }
-                    actionBtn(L("resetPwd")) { resetTarget = u }
-                    actionBtn(disabled ? L("enable") : L("disable")) {
-                        confirm = (disabled ? .enable : .disable, u)
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) {
+                        actionBtn(L("setName")) { renameTarget = u }
+                        actionBtn(L("setVisibleTasks")) { openVisible(u) }
+                        actionBtn(L("resetPwd")) { resetTarget = u }
                     }
-                    actionBtn(L("delUser"), danger: true) { confirm = (.delete, u) }
+                    HStack(spacing: 8) {
+                        actionBtn(disabled ? L("enable") : L("disable")) {
+                            confirm = (disabled ? .enable : .disable, u)
+                        }
+                        actionBtn(L("delUser"), danger: true) { confirm = (.delete, u) }
+                        // 占位，保证第二行两个按钮与第一行三列等宽对齐
+                        Color.clear
+                            .frame(maxWidth: .infinity)
+                            .allowsHitTesting(false)
+                    }
                 }
             }
         }
@@ -181,12 +189,13 @@ struct UsersView: View {
                 .foregroundStyle(danger ? Theme.danger : Color(hex: 0x1C1C22))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
-                .background {
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(danger ? Theme.badgeOffBg : Color(hex: 0xD2D2D8))
-                }
         }
         .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(danger ? Theme.badgeOffBg : Color(hex: 0xD2D2D8))
+        )
     }
 
     // MARK: 可见任务弹层

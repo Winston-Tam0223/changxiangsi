@@ -50,6 +50,8 @@ struct RootView: View {
             Group {
                 if auth.user != nil {
                     MainTabView()
+                } else if auth.isRestoring {
+                    RestoringView()
                 } else {
                     LoginView()
                 }
@@ -57,8 +59,8 @@ struct RootView: View {
             .tint(Theme.primary)
             .scrollIndicators(.hidden)
 
-            // 海报至少停留 1.5 秒；若登录态仍在恢复则继续显示，避免一闪而过
-            if !minSplashDone || auth.isRestoring {
+            // 海报固定最短停留 1.5 秒；网络慢导致登录态恢复时，改用轻量加载页承接，不一直挂海报
+            if !minSplashDone {
                 LaunchScreen()
                     .transition(.opacity)
             }
@@ -68,6 +70,23 @@ struct RootView: View {
             minSplashDone = true
         }
         .animation(.easeOut(duration: 0.35), value: minSplashDone)
+    }
+}
+
+/// 海报结束后、登录态仍在恢复时的轻量加载页
+struct RestoringView: View {
+    var body: some View {
+        ZStack {
+            AppBackground()
+            VStack(spacing: 14) {
+                ProgressView()
+                    .tint(Theme.primary)
+                    .scaleEffect(1.25)
+                Text(L("loading"))
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Theme.textMd)
+            }
+        }
     }
 }
 

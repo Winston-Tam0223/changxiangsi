@@ -57,9 +57,9 @@ enum Theme {
     static let accentGlow = Color(hex: 0x17171F).opacity(0.12)
     static let gold = Color(hex: 0xE3B341)
 
-    /// 卡片白色玻璃渐变
+    /// 卡片近实色白（对齐参考图 #F9F8F8，减少半透明滚动合成闪烁）
     static let glassGradient = LinearGradient(
-        colors: [Color.white.opacity(0.92), Color.white.opacity(0.70)],
+        colors: [Color.white.opacity(0.98), Color.white.opacity(0.94)],
         startPoint: .top, endPoint: .bottom)
 
     /// 底部悬浮栏白色玻璃
@@ -286,12 +286,13 @@ struct PrimaryButton: View {
             .frame(maxWidth: fullWidth ? .infinity : nil)
             .padding(.vertical, 15)
             .padding(.horizontal, 22)
-            .background {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(hex: 0x17171F))
-            }
         }
         .buttonStyle(.plain)
+        .frame(maxWidth: fullWidth ? .infinity : nil)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(hex: 0x17171F))
+        )
     }
 }
 
@@ -358,11 +359,11 @@ struct GhostButton: View {
                 .foregroundStyle(danger ? Theme.danger : .white)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 11)
-                .background {
-                    Capsule().fill(danger ? Theme.badgeOffBg : Color(hex: 0x1C1C22))
-                }
         }
         .buttonStyle(.plain)
+        .background(
+            Capsule().fill(danger ? Theme.badgeOffBg : Color(hex: 0x1C1C22))
+        )
     }
 }
 

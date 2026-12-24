@@ -22,7 +22,7 @@ struct TaskAdminView: View {
             ZStack {
                 AppBackground()
                 ScrollView {
-                    LazyVStack(spacing: 14) {
+                    VStack(spacing: 14) {
                         Text(L("adminSub"))
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.sub)
