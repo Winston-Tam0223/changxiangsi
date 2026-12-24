@@ -5,6 +5,7 @@ import UIKit
 struct ChangXiangSiApp: App {
     @StateObject private var auth = AuthStore.shared
     @StateObject private var lang = LanguageManager.shared
+    @StateObject private var router = TabRouter()
 
     init() {
         // 顶部静止时导航透明、与 pastel 背景融合；滚动后出现暖白毛玻璃，
@@ -34,6 +35,7 @@ struct ChangXiangSiApp: App {
             RootView()
                 .environmentObject(auth)
                 .environmentObject(lang)
+                .environmentObject(router)
                 .preferredColorScheme(.light)
         }
     }

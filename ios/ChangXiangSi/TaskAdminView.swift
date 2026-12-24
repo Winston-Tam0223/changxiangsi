@@ -8,6 +8,7 @@ struct TaskDraft: Identifiable, Equatable {
 }
 
 struct TaskAdminView: View {
+    @EnvironmentObject var router: TabRouter
     @ObservedObject var lang = LanguageManager.shared
     @State private var drafts: [TaskDraft] = []
     @State private var loading = false
@@ -72,7 +73,7 @@ struct TaskAdminView: View {
                     if let d = pendingDelete { Task { await remove(d) } }
                 }
             }
-            .overlay(alignment: .bottom) {
+            .overlay(alignment: .top) {
                 if let toast { ToastView(message: toast) }
             }
         }
@@ -139,7 +140,9 @@ struct TaskAdminView: View {
                                    targetBeijingTime: iso)
             try await APIClient.shared.send("/api/task", method: "POST", body: body)
             show(L("savedOk"))
-            await load()
+            // 保存成功后自动跳回首页并刷新；后台同步管理员列表
+            router.selected = 0
+            Task { await load() }
         } catch let e as APIError { show(e.message) }
         catch { show(L("errConn")) }
     }
@@ -163,7 +166,9 @@ struct TaskAdminView: View {
         do {
             try await APIClient.shared.send("/api/tasks", method: "POST", body: payload)
             show(L("savedOk"))
-            await load()
+            // 全部保存成功后自动跳回首页并刷新；后台同步管理员列表
+            router.selected = 0
+            Task { await load() }
         } catch let e as APIError { show(e.message) }
         catch { show(L("errConn")) }
     }

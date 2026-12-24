@@ -105,7 +105,7 @@ struct LoginLogsView: View {
                 }
                 Button(L("cancel"), role: .cancel) {}
             }
-            .overlay(alignment: .bottom) { if let toast { ToastView(message: toast) } }
+            .overlay(alignment: .top) { if let toast { ToastView(message: toast) } }
         }
     }
 

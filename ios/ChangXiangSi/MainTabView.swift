@@ -9,7 +9,7 @@ struct TabItem: Identifiable {
 
 struct MainTabView: View {
     @EnvironmentObject var auth: AuthStore
-    @State private var tab = 0
+    @EnvironmentObject var router: TabRouter
 
     init() { Theme.configureTabBar() }
 
@@ -28,7 +28,7 @@ struct MainTabView: View {
     }
 
     var body: some View {
-        TabView(selection: $tab) {
+        TabView(selection: $router.selected) {
             HomeView()
                 .tag(0)
 
@@ -43,8 +43,9 @@ struct MainTabView: View {
         }
         .tint(Theme.primary)
         .toolbar(.hidden, for: .tabBar)
+        .onAppear { router.selected = 0 }
         .safeAreaInset(edge: .bottom) {
-            FloatingTabBar(items: items, selection: $tab)
+            FloatingTabBar(items: items, selection: $router.selected)
         }
     }
 }

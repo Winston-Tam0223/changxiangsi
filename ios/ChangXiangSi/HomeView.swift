@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject var auth: AuthStore
+    @EnvironmentObject var router: TabRouter
     @ObservedObject var lang = LanguageManager.shared
 
     @State private var tasks: [TaskItem] = []
@@ -40,6 +41,10 @@ struct HomeView: View {
             .sheet(isPresented: $showSettings) { SettingsView() }
             .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now = $0 }
             .task { await load() }
+            .onChange(of: router.selected) { newTab in
+                // 从管理员页保存成功切回首页时自动刷新
+                if newTab == 0 { Task { await load() } }
+            }
         }
     }
 

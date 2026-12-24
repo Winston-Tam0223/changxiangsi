@@ -114,7 +114,7 @@ struct UsersView: View {
             } message: {
                 Text(confirmMessage)
             }
-            .overlay(alignment: .bottom) { if let toast { ToastView(message: toast) } }
+            .overlay(alignment: .top) { if let toast { ToastView(message: toast) } }
         }
     }
 
