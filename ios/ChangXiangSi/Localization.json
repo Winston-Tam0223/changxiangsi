@@ -145,7 +145,10 @@
     "serverCustom": "自定义地址",
     "logoutConfirm": "确定退出登录？",
     "language": "语言",
-    "refresh": "刷新"
+    "refresh": "刷新",
+    "refreshTime": "刷新时间",
+    "refreshSuccess": "刷新成功",
+    "refreshFail": "刷新失败，请稍后重试"
   },
   "zh-TW": {
     "appTitle": "長相思聯盟匹配時間",
@@ -293,7 +296,10 @@
     "serverCustom": "自訂位址",
     "logoutConfirm": "確定登出？",
     "language": "語言",
-    "refresh": "重新整理"
+    "refresh": "重新整理",
+    "refreshTime": "重新整理時間",
+    "refreshSuccess": "重新整理成功",
+    "refreshFail": "重新整理失敗，請稍後再試"
   },
   "en": {
     "appTitle": "Changxiangsi Match Time",
@@ -441,6 +447,9 @@
     "serverCustom": "Custom URL",
     "logoutConfirm": "Log out?",
     "language": "Language",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "refreshTime": "Refresh Time",
+    "refreshSuccess": "Refreshed successfully",
+    "refreshFail": "Refresh failed, please try again later"
   }
 }

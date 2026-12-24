@@ -5,6 +5,8 @@ struct TabItem: Identifiable {
     let tag: Int
     let icon: String
     let title: String
+    /// 动作项（如「刷新时间」）：点击只执行动作，不切换 Tab
+    var isRefresh: Bool = false
 }
 
 struct MainTabView: View {
@@ -23,6 +25,9 @@ struct MainTabView: View {
                 TabItem(tag: 2, icon: "person.2", title: L("userManage")),
                 TabItem(tag: 3, icon: "doc.text", title: L("loginLog"))
             ])
+        } else {
+            // 普通成员：时间发布 + 刷新时间（刷新为动作项，不切换页面）
+            list.append(TabItem(tag: 99, icon: "arrow.clockwise", title: L("refreshTime"), isRefresh: true))
         }
         return list
     }
@@ -45,7 +50,9 @@ struct MainTabView: View {
         .toolbar(.hidden, for: .tabBar)
         .onAppear { router.selected = 0 }
         .safeAreaInset(edge: .bottom) {
-            FloatingTabBar(items: items, selection: $router.selected)
+            FloatingTabBar(items: items, selection: $router.selected) {
+                router.requestHomeRefresh()
+            }
         }
     }
 }
@@ -54,6 +61,7 @@ struct MainTabView: View {
 struct FloatingTabBar: View {
     let items: [TabItem]
     @Binding var selection: Int
+    var onRefresh: (() -> Void)? = nil
     @Namespace private var pillNS
 
     var body: some View {
@@ -61,6 +69,10 @@ struct FloatingTabBar: View {
             ForEach(items) { item in
                 let active = selection == item.tag
                 Button {
+                    if item.isRefresh {
+                        onRefresh?()
+                        return
+                    }
                     withAnimation(.spring(response: 0.4, dampingFraction: 0.74)) {
                         selection = item.tag
                     }

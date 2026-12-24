@@ -10,6 +10,7 @@ struct HomeView: View {
     @State private var errorMsg: String?
     @State private var now = Date()
     @State private var showSettings = false
+    @State private var toast: String?
 
     var body: some View {
         NavigationStack {
@@ -35,15 +36,24 @@ struct HomeView: View {
                     .padding(.top, 16)
                     .padding(.bottom, 104)
                 }
-                .refreshable { await load() }
+                .refreshable { await manualRefresh() }
             }
             .navigationBarHidden(true)
+            .overlay(alignment: .top) {
+                if let toast {
+                    ToastView(message: toast)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now = $0 }
             .task { await load() }
             .onChange(of: router.selected) { newTab in
                 // 从管理员页保存成功切回首页时自动刷新
                 if newTab == 0 { Task { await load() } }
+            }
+            .onChange(of: router.homeRefreshTick) { _ in
+                Task { await manualRefresh() }
             }
         }
     }
@@ -160,16 +170,35 @@ struct HomeView: View {
         .card()
     }
 
-    private func load() async {
+    @discardableResult
+    private func load() async -> Bool {
         loading = true
         errorMsg = nil
         defer { loading = false }
         do {
             tasks = try await APIClient.shared.request("/api/tasks")
+            return true
         } catch let e as APIError {
             errorMsg = e.message
+            return false
         } catch {
             errorMsg = L("errLoadTasks")
+            return false
+        }
+    }
+
+    /// 下拉刷新 / 底部「刷新时间」：成功或失败都给出顶部提示
+    private func manualRefresh() async {
+        let ok = await load()
+        showToast(ok ? L("refreshSuccess") : L("refreshFail"))
+    }
+
+    private func showToast(_ m: String) {
+        withAnimation(.easeInOut(duration: 0.25)) { toast = m }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+            if toast == m {
+                withAnimation(.easeInOut(duration: 0.25)) { toast = nil }
+            }
         }
     }
 }
