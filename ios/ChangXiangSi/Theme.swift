@@ -481,24 +481,6 @@ struct SmallButton: View {
         case .plain: return Color(hex: 0xE9E9F0)
         }
     }
-    private var bgUI: UIColor {
-        switch kind {
-        case .on: return UIColor(hex: 0xDDF6E8)
-        case .off: return UIColor(hex: 0xFDE3E1)
-        case .admin: return UIColor(hex: 0xE2EBFD)
-        case .warn: return UIColor(hex: 0xFBEDD0)
-        case .member: return UIColor(hex: 0xEEF1F5)
-        }
-    }
-    private var borderUI: UIColor {
-        switch kind {
-        case .on: return UIColor(hex: 0x8FD8B4)
-        case .off: return UIColor(hex: 0xF3A9A4)
-        case .admin: return UIColor(hex: 0xA9C4F5)
-        case .warn: return UIColor(hex: 0xF0CD7E)
-        case .member: return UIColor(hex: 0xC4B8EC)
-        }
-    }
     private var border: Color {
         switch kind {
         case .plain: return Theme.accentLine
@@ -622,6 +604,24 @@ struct Badge: View {
         case .admin: return Theme.badgeAdminBg
         case .warn: return Theme.badgeWarnBg
         case .member: return Theme.badgeMemberBg
+        }
+    }
+    private var bgUI: UIColor {
+        switch kind {
+        case .on: return UIColor(hex: 0xDDF6E8)
+        case .off: return UIColor(hex: 0xFDE3E1)
+        case .admin: return UIColor(hex: 0xE2EBFD)
+        case .warn: return UIColor(hex: 0xFBEDD0)
+        case .member: return UIColor(hex: 0xEEF1F5)
+        }
+    }
+    private var borderUI: UIColor {
+        switch kind {
+        case .on: return UIColor(hex: 0x8FD8B4)
+        case .off: return UIColor(hex: 0xF3A9A4)
+        case .admin: return UIColor(hex: 0xA9C4F5)
+        case .warn: return UIColor(hex: 0xF0CD7E)
+        case .member: return UIColor(hex: 0xC4B8EC)
         }
     }
     private var border: Color {
