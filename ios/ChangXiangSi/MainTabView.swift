@@ -33,25 +33,30 @@ struct MainTabView: View {
     }
 
     var body: some View {
-        TabView(selection: $router.selected) {
-            HomeView()
-                .tag(0)
+        ZStack {
+            // 全局渐变铺底，覆盖底部安全区/悬浮栏周围，避免出现白色块
+            AppBackground()
+            TabView(selection: $router.selected) {
+                HomeView()
+                    .tag(0)
 
-            if auth.user?.isAdmin == true {
-                TaskAdminView()
-                    .tag(1)
-                UsersView()
-                    .tag(2)
-                LoginLogsView()
-                    .tag(3)
+                if auth.user?.isAdmin == true {
+                    TaskAdminView()
+                        .tag(1)
+                    UsersView()
+                        .tag(2)
+                    LoginLogsView()
+                        .tag(3)
+                }
             }
-        }
-        .tint(Theme.primary)
-        .toolbar(.hidden, for: .tabBar)
-        .onAppear { router.selected = 0 }
-        .safeAreaInset(edge: .bottom) {
-            FloatingTabBar(items: items, selection: $router.selected) {
-                router.requestHomeRefresh()
+            .background(Color.clear)
+            .tint(Theme.primary)
+            .toolbar(.hidden, for: .tabBar)
+            .onAppear { router.selected = 0 }
+            .safeAreaInset(edge: .bottom) {
+                FloatingTabBar(items: items, selection: $router.selected) {
+                    router.requestHomeRefresh()
+                }
             }
         }
     }

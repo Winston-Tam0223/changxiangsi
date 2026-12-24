@@ -148,7 +148,8 @@
     "refresh": "刷新",
     "refreshTime": "刷新时间",
     "refreshSuccess": "刷新成功",
-    "refreshFail": "刷新失败，请稍后重试"
+    "refreshFail": "刷新失败，请稍后重试",
+    "netUnreachable": "当前网络连不上服务器，可在设置切换国内/国外地址"
   },
   "zh-TW": {
     "appTitle": "長相思聯盟匹配時間",
@@ -299,7 +300,8 @@
     "refresh": "重新整理",
     "refreshTime": "重新整理時間",
     "refreshSuccess": "重新整理成功",
-    "refreshFail": "重新整理失敗，請稍後再試"
+    "refreshFail": "重新整理失敗，請稍後再試",
+    "netUnreachable": "目前網路無法連線伺服器，可在設定切換國內/國外地址"
   },
   "en": {
     "appTitle": "Changxiangsi Match Time",
@@ -450,6 +452,7 @@
     "refresh": "Refresh",
     "refreshTime": "Refresh Time",
     "refreshSuccess": "Refreshed successfully",
-    "refreshFail": "Refresh failed, please try again later"
+    "refreshFail": "Refresh failed, please try again later",
+    "netUnreachable": "Cannot reach the server. Try switching domestic/overseas address in Settings."
   }
 }

@@ -28,6 +28,14 @@ final class APIClient {
         return URL(string: (s?.isEmpty == false ? s! : Self.defaultBase)) ?? URL(string: Self.defaultBase)!
     }
 
+    /// 网络超时/断连时，内置双线路之间的备用地址；自定义地址不猜测
+    private func alternateBase(for current: URL) -> URL? {
+        let host = (current.host ?? "").lowercased()
+        if host.contains("onrender.com") { return URL(string: Self.overseasBase) }
+        if host.contains("vercel.app") { return URL(string: Self.domesticBase) }
+        return nil
+    }
+
     var token: String?
     var refreshToken: String?
 
@@ -44,8 +52,9 @@ final class APIClient {
                      method: String,
                      body: Encodable?,
                      query: [String: String]?,
-                     auth: Bool) async throws -> (Data, HTTPURLResponse) {
-        var comps = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
+                     auth: Bool,
+                     base: URL) async throws -> (Data, HTTPURLResponse) {
+        var comps = URLComponents(url: base.appendingPathComponent(path), resolvingAgainstBaseURL: false)
         if let query = query, !query.isEmpty {
             comps?.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) }
         }
@@ -53,7 +62,7 @@ final class APIClient {
 
         var req = URLRequest(url: url)
         req.httpMethod = method
-        req.timeoutInterval = 20
+        req.timeoutInterval = 25
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if auth, let token = token, !token.isEmpty {
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -77,20 +86,40 @@ final class APIClient {
         return "HTTP \(status)"
     }
 
-    // MARK: 泛型请求（自动刷新 + 重试一次）
+    // MARK: 泛型请求（自动刷新 + 重试一次；GET 网络故障自动换备用线路）
     func request<T: Decodable>(_ path: String,
                                method: String = "GET",
                                body: Encodable? = nil,
                                query: [String: String]? = nil,
                                auth: Bool = true,
-                               didRetry: Bool = false) async throws -> T {
-        let (data, http) = try await raw(path, method: method, body: body, query: query, auth: auth)
+                               didRetry: Bool = false,
+                               base: URL? = nil,
+                               didFailover: Bool = false) async throws -> T {
+        let effectiveBase = base ?? self.baseURL
+
+        let data: Data
+        let http: HTTPURLResponse
+        do {
+            (data, http) = try await raw(path, method: method, body: body, query: query,
+                                         auth: auth, base: effectiveBase)
+        } catch {
+            // 仅幂等 GET 在网络层失败（超时/断连）时换另一台服务器重试一次；
+            // 写操作(POST/PUT/DELETE)不自动换线，避免重复提交。
+            if method == "GET", !didFailover, let alt = alternateBase(for: effectiveBase) {
+                return try await request(path, method: method, body: body, query: query,
+                                         auth: auth, didRetry: didRetry,
+                                         base: alt, didFailover: true)
+            }
+            if let apiErr = error as? APIError { throw apiErr }
+            throw APIError(message: L("netUnreachable"), status: nil)
+        }
 
         if http.statusCode == 401, auth, !didRetry, let handler = refreshHandler {
             let ok = (try? await handler()) ?? false
             if ok {
                 return try await request(path, method: method, body: body, query: query,
-                                         auth: auth, didRetry: true)
+                                         auth: auth, didRetry: true,
+                                         base: effectiveBase, didFailover: didFailover)
             }
         }
 

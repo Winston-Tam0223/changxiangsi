@@ -190,7 +190,12 @@ struct HomeView: View {
     /// 下拉刷新 / 底部「刷新时间」：成功或失败都给出顶部提示
     private func manualRefresh() async {
         let ok = await load()
-        showToast(ok ? L("refreshSuccess") : L("refreshFail"))
+        if ok {
+            showToast(L("refreshSuccess"))
+        } else {
+            let msg = (errorMsg?.isEmpty == false) ? errorMsg! : L("refreshFail")
+            showToast(msg)
+        }
     }
 
     private func showToast(_ m: String) {

@@ -26,8 +26,8 @@ targets:
     info:
       path: ChangXiangSi/Info.plist
       properties:
-        CFBundleName: 长相思匹配时间
-        CFBundleDisplayName: Match Time
+        CFBundleName: 长相思
+        CFBundleDisplayName: 长相思
         CFBundleShortVersionString: "1.0.0"
         CFBundleVersion: "1"
         UILaunchScreen: {}
