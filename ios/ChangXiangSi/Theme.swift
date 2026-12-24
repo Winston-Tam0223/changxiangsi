@@ -274,7 +274,6 @@ struct PrimaryButton: View {
 
     var body: some View {
         Button {
-            // 加载中忽略重复点击，但不使用系统 disabled（避免自定义黑底被自动压灰）
             guard !loading else { return }
             action()
         } label: {
@@ -284,15 +283,13 @@ struct PrimaryButton: View {
                     .font(.system(size: 16, weight: .semibold))
             }
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .padding(.vertical, 16)
-            .padding(.horizontal, 26)
+            .padding(.vertical, 14)
+            .padding(.horizontal, 20)
+            .background(Theme.primary)
             .foregroundStyle(.white)
-            .background(Capsule().fill(Color(hex: 0x14141A)))
-            .shadow(color: Color.black.opacity(0.20), radius: 14, x: 0, y: 8)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
-        .disabled(false)
-        .opacity(1)
     }
 }
 
@@ -347,13 +344,22 @@ struct SmallButton: View {
     }
 }
 
-/// 兼容旧调用
+/// 兼容旧调用：最初可用的浅底深字胶囊（保存/删除）
 struct GhostButton: View {
     let title: String
     var danger: Bool = false
     var action: () -> Void
     var body: some View {
-        SmallButton(title: title, kind: danger ? .danger : .primary, action: action)
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 14, weight: .medium))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .foregroundStyle(danger ? Theme.danger : Theme.primary)
+                .background((danger ? Theme.danger : Theme.primary).opacity(0.12))
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 

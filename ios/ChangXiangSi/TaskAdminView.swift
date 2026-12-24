@@ -28,7 +28,6 @@ struct TaskAdminView: View {
                             .foregroundStyle(Theme.sub)
                             .frame(maxWidth: .infinity, alignment: .leading)
 
-                        debugLab
 
                         if loading && drafts.isEmpty {
                             ProgressView().tint(Theme.primary).padding(.top, 40)
@@ -107,57 +106,6 @@ struct TaskAdminView: View {
             }
         }
         .card()
-    }
-
-    // MARK: - 临时渲染诊断（定位按钮发灰，确认后删除）
-    private var debugBuild: String {
-        let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
-        return "诊断 build \(b)"
-    }
-
-    @ViewBuilder
-    private var debugLab: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(debugBuild)
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(.red)
-
-            // 1) 纯黑非按钮方块
-            Text("A 纯黑方块")
-                .font(.system(size: 11))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(Capsule().fill(Color(hex: 0x14141A)))
-
-            // 2) 真实 PrimaryButton
-            PrimaryButton(title: "B 系统Primary") {}
-
-            // 3) 手势黑胶囊（绕开 Button）
-            ZStack {
-                Capsule().fill(Color(hex: 0x14141A))
-                Text("C 手势胶囊")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
-            .frame(height: 48)
-            .onTapGesture {}
-
-            // 4) 系统默认 Button
-            Button { } label: {
-                Text("D 默认Button")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
-
-            // 5) 真实 GhostButton（卡片保存按钮同款）
-            GhostButton(title: "E 真实Ghost") { }
-                .frame(maxWidth: .infinity)
-        }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.yellow.opacity(0.18)))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.red.opacity(0.4), lineWidth: 1))
     }
 
     // 按 id 取可写绑定
