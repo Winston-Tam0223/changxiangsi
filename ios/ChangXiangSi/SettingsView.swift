@@ -29,18 +29,24 @@ struct SettingsView: View {
                         .card()
 
                         // 服务器地址
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 12) {
                             Text(L("serverAddr")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.sub)
-                            Field(placeholder: "https://...", text: $server, keyboard: .URL)
-                            PrimaryButton(title: L("saveServer")) {
-                                let v = server.trimmingCharacters(in: .whitespacesAndNewlines)
-                                UserDefaults.standard.set(v, forKey: "server_base")
-                                server = v
-                                savedTip = true
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { savedTip = false }
+
+                            ForEach(APIClient.serverPresets, id: \.url) { preset in
+                                serverOption(preset)
                             }
+
+                            // 自定义地址
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(L("serverCustom"))
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(Theme.sub)
+                                Field(placeholder: "https://...", text: $server, keyboard: .URL)
+                                PrimaryButton(title: L("saveServer")) { saveServer(server) }
+                            }
+
                             if savedTip {
-                                Text(L("serverSaved")).font(.system(size: 12)).foregroundStyle(Theme.primary)
+                                Text(L("serverSaved")).font(.system(size: 12)).foregroundStyle(Theme.brand)
                             }
                             Text("API base: \(APIClient.shared.baseURL.absoluteString)")
                                 .font(.system(size: 11)).foregroundStyle(Theme.faint)
@@ -68,5 +74,56 @@ struct SettingsView: View {
                 Button(L("cancel"), role: .cancel) {}
             }
         }
+    }
+
+    private func normalized(_ url: String) -> String {
+        url.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    private func isSelected(_ url: String) -> Bool {
+        normalized(server) == normalized(url)
+    }
+
+    private func saveServer(_ url: String) {
+        let v = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        UserDefaults.standard.set(v, forKey: "server_base")
+        server = v
+        savedTip = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { savedTip = false }
+    }
+
+    private func serverOption(_ preset: (titleKey: String, hintKey: String, url: String)) -> some View {
+        let selected = isSelected(preset.url)
+        return Button {
+            saveServer(preset.url)
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L(preset.titleKey))
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(Theme.text)
+                    Text(L(preset.hintKey))
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.sub)
+                    Text(preset.url)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(Theme.faint)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22))
+                    .foregroundStyle(selected ? Theme.brand : Theme.faint)
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(Theme.card)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(selected ? Theme.brand : Theme.cardBorder, lineWidth: selected ? 1.8 : 1)
+            )
+        }
+        .buttonStyle(.plain)
     }
 }

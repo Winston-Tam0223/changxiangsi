@@ -11,7 +11,17 @@ struct APIError: LocalizedError {
 final class APIClient {
     static let shared = APIClient()
 
-    static let defaultBase = "https://changxiangsi.onrender.com"
+    /// 国内访问（Render）
+    static let domesticBase = "https://changxiangsi.onrender.com"
+    /// 国外访问（Vercel）
+    static let overseasBase = "https://changxiangsi.vercel.app"
+    static let defaultBase = domesticBase
+
+    /// 设置页内置的两个服务器选项
+    static let serverPresets: [(titleKey: String, hintKey: String, url: String)] = [
+        ("serverDomestic", "serverDomesticHint", domesticBase),
+        ("serverOverseas", "serverOverseasHint", overseasBase)
+    ]
 
     var baseURL: URL {
         let s = UserDefaults.standard.string(forKey: "server_base")?.trimmingCharacters(in: .whitespacesAndNewlines)
