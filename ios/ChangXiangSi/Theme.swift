@@ -6,10 +6,10 @@ import UIKit
 // ============================================================
 enum Theme {
     // 背景：粉 / 桃 / 薰衣草紫的柔和弥散渐变
-    static let bg0 = Color(hex: 0xF6E7F0)
-    static let bg1 = Color(hex: 0xF8E8DC)
-    static let bg2 = Color(hex: 0xE9E0F8)
-    static let bgEnd = Color(hex: 0xE4DBF6)
+    static let bg0 = Color(hex: 0xF4DCEA)
+    static let bg1 = Color(hex: 0xF8E4D2)
+    static let bg2 = Color(hex: 0xE6DBF6)
+    static let bgEnd = Color(hex: 0xDDD2F1)
 
     // 旧引用兼容别名
     static let bg = Color(hex: 0xF3E9F1)
@@ -50,7 +50,7 @@ enum Theme {
     // 玻璃 / 边框（浅色磨砂）
     static let glass = Color.white.opacity(0.62)
     static let glassHi = Color.white.opacity(0.82)
-    static let fieldBg = Color(hex: 0xF2F2F7)
+    static let fieldBg = Color(hex: 0xF1EFF6)
     static let fieldFocusBg = Color.white
     static let accentLine = Color(hex: 0xE9E9F1)
     static let accentSoft = Color(hex: 0x17171F).opacity(0.06)
@@ -83,17 +83,17 @@ enum Theme {
         startPoint: .top, endPoint: .bottom)
 
     // 圆角（参考图大圆角）
-    static let radiusLg: CGFloat = 24
-    static let radiusMd: CGFloat = 18
-    static let radiusSm: CGFloat = 12
-    static let loginRadius: CGFloat = 24
+    static let radiusLg: CGFloat = 28
+    static let radiusMd: CGFloat = 20
+    static let radiusSm: CGFloat = 16
+    static let loginRadius: CGFloat = 28
 
     // 柔和阴影
     static let shadowLg = Color.black.opacity(0.14)
     static let shadowMd = Color.black.opacity(0.09)
     static let shadowSoft = Color.black.opacity(0.06)
 
-    static let corner: CGFloat = 24
+    static let corner: CGFloat = 28
     static let pad: CGFloat = 18
 
     // 彩色状态徽标（pastel 底 + 深字）
@@ -203,11 +203,11 @@ struct GlassCardModifier: ViewModifier {
             // 阴影与渐变会让整卡走离屏合成，滑动时出现整卡/按钮底色间歇丢失。
             .background(
                 RoundedRectangle(cornerRadius: radius)
-                    .fill(Color(hex: 0xF9F8F8))
+                    .fill(Color.white)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius)
-                    .stroke(Color(hex: 0xE7E7F0), lineWidth: 1)
+                    .stroke(Color(hex: 0xEFEAF7), lineWidth: 1)
             )
     }
 }
@@ -220,6 +220,40 @@ extension View {
     /// 旧调用兼容
     func card(padding: CGFloat = 18) -> some View {
         glassCard(padding: padding)
+    }
+}
+
+/// iOS 27 透明玻璃（Liquid Glass 风格）：半透明 + 背景模糊 + 镜面高光边。
+/// 只用于不参与滚动的悬浮元素（底部栏、悬浮按钮、Toast）；
+/// 滚动列表内的卡片/按钮继续实色，避免滑动时底色丢失复发。
+struct LiquidGlassModifier: ViewModifier {
+    var radius: CGFloat = 34
+
+    func body(content: Content) -> some View {
+        content
+            .background(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(Color.white.opacity(0.38))
+            )
+            .background(
+                .ultraThinMaterial,
+                in: RoundedRectangle(cornerRadius: radius, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.9), Color.white.opacity(0.25)],
+                            startPoint: .top, endPoint: .bottom),
+                        lineWidth: 1)
+            )
+            .shadow(color: Color.black.opacity(0.10), radius: 18, x: 0, y: 8)
+    }
+}
+
+extension View {
+    func liquidGlass(radius: CGFloat = 34) -> some View {
+        modifier(LiquidGlassModifier(radius: radius))
     }
 }
 
@@ -247,21 +281,13 @@ struct GlassIconButton: View {
                 .frame(width: size, height: size)
                 .background(
                     Circle()
-                        .fill(filled ? AnyShapeStyle(Theme.primaryGradient) : AnyShapeStyle(Theme.glass))
+                        .fill(filled ? Color(hex: 0x1C1C22) : Color.white.opacity(0.38))
                 )
                 .background(.ultraThinMaterial, in: Circle())
                 .overlay(
-                    Circle().stroke(
-                        filled
-                            ? AnyShapeStyle(Color.white.opacity(0.16))
-                            : AnyShapeStyle(Theme.edgeStroke),
-                        lineWidth: 1
-                    )
+                    Circle().stroke(Color.white.opacity(filled ? 0.16 : 0.75), lineWidth: 1)
                 )
-                .shadow(
-                    color: filled ? Color.black.opacity(0.24) : Theme.shadowSoft,
-                    radius: filled ? 12 : 8, x: 0, y: filled ? 7 : 4
-                )
+                .shadow(color: Color.black.opacity(0.10), radius: 12, x: 0, y: 6)
         }
         .buttonStyle(PressScale())
     }
@@ -344,9 +370,9 @@ struct PrimaryButton: View {
             background: UIColor(hex: 0x17171F),
             foreground: .white,
             fontSize: 16,
-            cornerRadius: 12,
-            horizontalPadding: 22,
-            verticalPadding: 15,
+            capsule: true,
+            horizontalPadding: 24,
+            verticalPadding: 16,
             fullWidth: fullWidth,
             isEnabled: !loading
         ) {
@@ -470,12 +496,12 @@ struct Field: View {
             .frame(minHeight: minHeight)
             // 实色底，不叠材质模糊/阴影，避免滚动卡片内出现离屏合成层
             .background(
-                RoundedRectangle(cornerRadius: 14)
+                RoundedRectangle(cornerRadius: 18)
                     .fill(focused ? Theme.fieldFocusBg : Theme.fieldBg)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .stroke(focused ? Theme.ink.opacity(0.55) : Theme.accentLine, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 18)
+                    .stroke(focused ? Theme.ink.opacity(0.35) : Color(hex: 0xE9E5F2), lineWidth: 1)
             )
             .focused($focused)
         }
@@ -548,10 +574,7 @@ struct ToastView: View {
             .foregroundStyle(Theme.textHi)
             .padding(.horizontal, 26)
             .padding(.vertical, 13)
-            .background(Capsule().fill(Theme.glassHi))
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay(Capsule().stroke(Theme.edgeStroke, lineWidth: 1))
-            .shadow(color: Theme.shadowLg, radius: 22, x: 0, y: 12)
+            .liquidGlass(radius: 999)
             .padding(.top, 12)
     }
 }

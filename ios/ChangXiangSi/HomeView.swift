@@ -19,7 +19,7 @@ struct HomeView: View {
             ZStack {
                 AppBackground()
                 ScrollView {
-                    LazyVStack(spacing: 16) {
+                    VStack(spacing: 16) {
                         header
                         if loading && tasks.isEmpty {
                             ProgressView().tint(Theme.primary).padding(.top, 40)
@@ -79,7 +79,7 @@ struct HomeView: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(welcomeText)
-                        .font(.system(size: 27, weight: .bold))
+                        .font(.system(size: 30, weight: .bold))
                         .foregroundStyle(Theme.textHi)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -95,12 +95,9 @@ struct HomeView: View {
                 Button { showSettings = true } label: {
                     Image(systemName: "gearshape")
                         .font(.system(size: 19, weight: .medium))
-                        .foregroundStyle(Theme.textHi)
+                        .foregroundStyle(Color.white)
                         .frame(width: 48, height: 48)
-                        .background(Circle().fill(Theme.glass))
-                        .background(.ultraThinMaterial, in: Circle())
-                        .overlay(Circle().stroke(Theme.edgeStroke, lineWidth: 1))
-                        .shadow(color: Theme.shadowSoft, radius: 10, x: 0, y: 5)
+                        .background(Circle().fill(Color(hex: 0x1C1C22)))
                 }
                 .buttonStyle(PressScale())
             }
@@ -113,12 +110,7 @@ struct HomeView: View {
                     .lineLimit(1)
                     .foregroundStyle(.white)
                     .frame(width: 60, height: 60)
-                    .background(
-                        Circle()
-                            .fill(LinearGradient(colors: [Theme.brandHi, Theme.brand],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
-                    )
-                    .shadow(color: Theme.brand.opacity(0.35), radius: 14, x: 0, y: 8)
+                    .background(Circle().fill(Color(hex: 0x1C1C22)))
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(displayName)

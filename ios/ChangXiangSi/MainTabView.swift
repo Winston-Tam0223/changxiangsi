@@ -58,16 +58,6 @@ struct MainTabView: View {
                 FloatingTabBar(items: items, selection: $router.selected) {
                     router.requestHomeRefresh()
                 }
-                // 恢复底部白色安全区色块（含 Home 指示条区域），顶部分割线
-                .background(
-                    Color.white
-                        .ignoresSafeArea(edges: .bottom)
-                )
-                .overlay(alignment: .top) {
-                    Rectangle()
-                        .fill(Color.black.opacity(0.06))
-                        .frame(height: 1)
-                }
             }
         }
     }
@@ -121,15 +111,7 @@ struct FloatingTabBar: View {
             }
         }
         .padding(8)
-        .background(
-            RoundedRectangle(cornerRadius: 30)
-                .fill(Color.white)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 30)
-                .stroke(Color.black.opacity(0.06), lineWidth: 1)
-        )
-        .shadow(color: Color.black.opacity(0.08), radius: 16, x: 0, y: 8)
+        .liquidGlass(radius: 36)
         .padding(.horizontal, 16)
         .padding(.bottom, 10)
     }

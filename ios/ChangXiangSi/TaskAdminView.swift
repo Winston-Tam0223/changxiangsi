@@ -51,9 +51,8 @@ struct TaskAdminView: View {
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(Theme.primary)
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(Theme.primary.opacity(0.12))
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    .padding(.vertical, 14)
+                                    .background(RoundedRectangle(cornerRadius: 16).fill(Color(hex: 0xE7E3F7)))
                             }
 
                             PrimaryButton(title: L("saveAll"), loading: savingAll) {

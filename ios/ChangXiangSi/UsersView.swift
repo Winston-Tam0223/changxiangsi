@@ -187,10 +187,10 @@ struct UsersView: View {
     private func actionBtn(_ title: String, danger: Bool = false, action: @escaping () -> Void) -> some View {
         SolidUIKitButton(
             title: title,
-            background: danger ? UIColor(hex: 0xFDE3E1) : UIColor(hex: 0xD2D2D8),
+            background: danger ? UIColor(hex: 0xFDE3E1) : UIColor(hex: 0xE7E3F7),
             foreground: danger ? UIColor(hex: 0xE05A52) : UIColor(hex: 0x1C1C22),
             fontSize: 14,
-            cornerRadius: 12,
+            cornerRadius: 16,
             horizontalPadding: 8,
             verticalPadding: 13,
             fullWidth: true,
@@ -225,8 +225,7 @@ struct UsersView: View {
                                         Spacer()
                                     }
                                     .padding(12)
-                                    .background(Theme.card)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                                    .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xF1EFF6)))
                                 }
                             }
                         }
