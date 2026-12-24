@@ -243,7 +243,9 @@ struct GlassIconButton: View {
                 .background(.ultraThinMaterial, in: Circle())
                 .overlay(
                     Circle().stroke(
-                        filled ? Color.white.opacity(0.16) : Theme.edgeStroke,
+                        filled
+                            ? AnyShapeStyle(Color.white.opacity(0.16))
+                            : AnyShapeStyle(Theme.edgeStroke),
                         lineWidth: 1
                     )
                 )
