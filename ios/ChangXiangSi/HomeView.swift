@@ -46,7 +46,15 @@ struct HomeView: View {
     private var header: some View {
         let displayName = (auth.user?.name?.isEmpty == false) ? (auth.user?.name ?? "") : (auth.user?.email ?? "")
         let email = auth.user?.email ?? ""
-        let initial = String(displayName.prefix(1)).uppercased()
+        let isAdmin = auth.user?.isAdmin == true
+        // 管理员头像固定显示 Admin；普通用户优先取英文名首字母，中文名则回退到邮箱首字母
+        let avatarText: String = {
+            if isAdmin { return "Admin" }
+            if let latin = displayName.first(where: { $0.isASCII && $0.isLetter }) {
+                return String(latin).uppercased()
+            }
+            return String(email.prefix(1)).uppercased()
+        }()
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -77,8 +85,10 @@ struct HomeView: View {
 
             // 头像资料卡
             HStack(spacing: 14) {
-                Text(initial)
-                    .font(.system(size: 23, weight: .bold))
+                Text(avatarText)
+                    .font(.system(size: avatarText.count > 1 ? 11 : 23, weight: .bold))
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
                     .foregroundStyle(.white)
                     .frame(width: 60, height: 60)
                     .background(
