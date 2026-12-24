@@ -45,7 +45,9 @@ struct TaskAdminView: View {
                             }
                         }
                     }
-                    .padding(16)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                    .padding(.bottom, 104)
                 }
             }
             .navigationTitle(L("adminPanel"))

@@ -69,7 +69,7 @@ struct LoginLogsView: View {
                             LazyVStack(spacing: 10) {
                                 ForEach(filtered) { r in logCard(r) }
                             }
-                            .padding(.horizontal, 16).padding(.bottom, 20)
+                            .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 104)
                         }
                     }
                 }

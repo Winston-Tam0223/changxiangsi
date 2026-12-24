@@ -30,7 +30,9 @@ struct HomeView: View {
                             ForEach(tasks) { t in taskCard(t) }
                         }
                     }
-                    .padding(16)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                    .padding(.bottom, 104)
                 }
                 .refreshable { await load() }
             }

@@ -80,7 +80,9 @@ struct UsersView: View {
                             ForEach(users) { u in userCard(u) }
                         }
                     }
-                    .padding(16)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                    .padding(.bottom, 104)
                 }
             }
             .navigationTitle(L("userManage"))
