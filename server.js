@@ -33,6 +33,9 @@ function clientIp(req) {
   // Cloudflare 注入的真实客户端 IP（优先级最高，客户端无法伪造）
   const cf = clean(req.headers['cf-connecting-ip']);
   if (cf) return cf;
+  // Vercel 注入的原始客户端 IP
+  const vercel = clean(req.headers['x-vercel-forwarded-for']);
+  if (vercel) return vercel;
   // Nginx / 反向代理常用
   const real = clean(req.headers['x-real-ip']);
   if (real) return real;
