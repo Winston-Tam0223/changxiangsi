@@ -163,9 +163,15 @@ extension UIColor {
 // 静态位图层不参与逐帧渐变合成，可安全恢复背景观感。
 struct AppBackground: View {
     var body: some View {
-        Image(uiImage: BackgroundArt.image)
-            .resizable()
-            .scaledToFill()
+        // 尺寸锁在容器内并裁剪：scaledToFill 的溢出会把 ZStack 撑出安全区，
+        // 导致首页内容顶到状态栏、底部栏被挤下去（20261239 实测）。
+        Color.clear
+            .background(
+                Image(uiImage: BackgroundArt.image)
+                    .resizable()
+                    .scaledToFill()
+            )
+            .clipped()
             .ignoresSafeArea()
     }
 }
