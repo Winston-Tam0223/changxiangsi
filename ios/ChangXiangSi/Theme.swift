@@ -328,7 +328,7 @@ struct SmallButton: View {
         switch kind {
         case .primary: return AnyShapeStyle(Color.black)
         case .danger: return AnyShapeStyle(Theme.badgeOffBg)
-        case .plain: return AnyShapeStyle(Color.white)
+        case .plain: return AnyShapeStyle(Color(hex: 0xE9E9F0))
         }
     }
     private var border: Color {

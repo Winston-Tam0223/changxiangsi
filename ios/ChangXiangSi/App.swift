@@ -43,23 +43,41 @@ struct ChangXiangSiApp: App {
 
 struct RootView: View {
     @EnvironmentObject var auth: AuthStore
+    @State private var minSplashDone = false
 
     var body: some View {
-        Group {
-            if auth.isRestoring {
+        ZStack {
+            Group {
+                if auth.user != nil {
+                    MainTabView()
+                } else {
+                    LoginView()
+                }
+            }
+            .tint(Theme.primary)
+            .scrollIndicators(.hidden)
+
+            // 海报至少停留 1.5 秒；若登录态仍在恢复则继续显示，避免一闪而过
+            if !minSplashDone || auth.isRestoring {
                 LaunchScreen()
-            } else if auth.user != nil {
-                MainTabView()
-            } else {
-                LoginView()
+                    .transition(.opacity)
             }
         }
-        .tint(Theme.primary)
-        .scrollIndicators(.hidden)
+        .task {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            minSplashDone = true
+        }
+        .animation(.easeOut(duration: 0.35), value: minSplashDone)
     }
 }
 
 struct LaunchScreen: View {
+    private var versionText: String {
+        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+        return "v\(short) (\(build))"
+    }
+
     var body: some View {
         ZStack {
             Color(hex: 0xF6E7F0).ignoresSafeArea()
@@ -67,6 +85,17 @@ struct LaunchScreen: View {
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
+
+            VStack {
+                Spacer()
+                Text(versionText)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Color.black.opacity(0.55))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(Color.white.opacity(0.72)))
+                    .padding(.bottom, 26)
+            }
         }
     }
 }

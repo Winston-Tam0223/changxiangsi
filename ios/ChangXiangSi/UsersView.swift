@@ -183,7 +183,7 @@ struct UsersView: View {
                 .padding(.vertical, 9)
                 .background(
                     RoundedRectangle(cornerRadius: 10)
-                        .fill(danger ? Theme.badgeOffBg : Color.white)
+                        .fill(danger ? Theme.badgeOffBg : Color(hex: 0xE9E9F0))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
