@@ -19,17 +19,27 @@ struct LoginView: View {
             GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 22) {
-                    Spacer(minLength: 16)
-                    VStack(spacing: 12) {
+                    Spacer(minLength: 24)
+                    VStack(spacing: 16) {
                         Image("LoginIcon")
                             .resizable()
                             .scaledToFill()
                             .frame(width: 116, height: 116)
                             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                             .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
-                        Text(L("loginSub"))
-                            .font(.system(size: 14))
-                            .foregroundStyle(Theme.muted)
+                        VStack(spacing: 7) {
+                            Text(L("brand"))
+                                .font(.system(size: 27, weight: .heavy))
+                                .foregroundStyle(Theme.textHi)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            Text(L("loginWelcome"))
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(Theme.textMd)
+                            Text(L("loginSub"))
+                                .font(.system(size: 13))
+                                .foregroundStyle(Theme.muted)
+                        }
                     }
 
                     VStack(spacing: 14) {
@@ -74,9 +84,9 @@ struct LoginView: View {
                         infoChip("cpu", L("smartSystem"), L("smartSystemTip"))
                         infoChip("nosign", L("leakWarn"), L("leakPenalty"))
                     }
-                    .padding(.bottom, 24)
+                    .padding(.bottom, 0)
 
-                    Spacer(minLength: 16)
+                    Spacer(minLength: 24)
                 }
                 .padding(.horizontal, 22)
                 .frame(minHeight: geo.size.height)
