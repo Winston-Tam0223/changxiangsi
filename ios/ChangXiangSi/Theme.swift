@@ -158,13 +158,51 @@ extension UIColor {
 }
 
 // MARK: - 背景
-// 实色 pastel 背景。曾用多层径向/线性渐变铺满全屏垫在滚动内容之下，
-// 滑动时整卡/按钮底色间歇丢失，疑似渐变层参与合成所致，先改实色排除。
+// 粉紫桃渐变背景：启动时预渲染成一张静态位图垫底，不用多层渐变 Shape。
+// 20261238 验证：去掉多层渐变+导航毛玻璃后滑动底色不再丢失，
+// 静态位图层不参与逐帧渐变合成，可安全恢复背景观感。
 struct AppBackground: View {
     var body: some View {
-        Color(hex: 0xF3E6EF)
+        Image(uiImage: BackgroundArt.image)
+            .resizable()
+            .scaledToFill()
             .ignoresSafeArea()
     }
+}
+
+enum BackgroundArt {
+    static let image: UIImage = {
+        let size = CGSize(width: 780, height: 1688)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { ctx in
+            let cg = ctx.cgContext
+            let colors = [
+                UIColor(red: 0.969, green: 0.863, blue: 0.922, alpha: 1).cgColor,
+                UIColor(red: 0.914, green: 0.890, blue: 0.973, alpha: 1).cgColor,
+                UIColor(red: 0.992, green: 0.910, blue: 0.839, alpha: 1).cgColor
+            ] as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                         colors: colors, locations: [0, 0.45, 1]) {
+                cg.drawLinearGradient(gradient, start: .zero,
+                                      end: CGPoint(x: 0, y: size.height), options: [])
+            }
+            // 柔和色晕（径向渐变，只在预渲染时画一次）
+            let blobs: [(CGPoint, CGFloat, UIColor)] = [
+                (CGPoint(x: 120, y: 240), 420, UIColor(red: 1.0, green: 0.75, blue: 0.84, alpha: 0.35)),
+                (CGPoint(x: 700, y: 560), 460, UIColor(red: 0.75, green: 0.71, blue: 1.0, alpha: 0.30)),
+                (CGPoint(x: 140, y: 1180), 440, UIColor(red: 1.0, green: 0.80, blue: 0.67, alpha: 0.30)),
+                (CGPoint(x: 680, y: 1520), 420, UIColor(red: 1.0, green: 0.75, blue: 0.78, alpha: 0.30))
+            ]
+            for (center, radius, color) in blobs {
+                let blobColors = [color.cgColor, color.withAlphaComponent(0).cgColor] as CFArray
+                if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                      colors: blobColors, locations: [0, 1]) {
+                    cg.drawRadialGradient(g, startCenter: center, startRadius: 0,
+                                          endCenter: center, endRadius: radius, options: [])
+                }
+            }
+        }
+    }()
 }
 
 // MARK: - 白色玻璃卡片

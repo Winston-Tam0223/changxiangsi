@@ -108,13 +108,16 @@ struct HomeView: View {
 
             // 头像资料卡
             HStack(spacing: 14) {
-                Text(avatarText)
-                    .font(.system(size: 23, weight: .bold))
-                    .minimumScaleFactor(0.7)
-                    .lineLimit(1)
-                    .foregroundStyle(.white)
-                    .frame(width: 60, height: 60)
-                    .background(Circle().fill(Color(hex: 0x12965C)))
+                ZStack {
+                    Circle()
+                        .fill(Color(hex: 0x12965C))
+                        .frame(width: 60, height: 60)
+                    Text(avatarText)
+                        .font(.system(size: 23, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+                .frame(width: 60, height: 60)
+                .fixedSize()
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(displayName)
