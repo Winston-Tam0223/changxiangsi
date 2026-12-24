@@ -217,18 +217,51 @@ struct GlassCardModifier: ViewModifier {
             .frame(maxWidth: .infinity, alignment: .leading)
             // 滚动列表内的卡片只用实色填充 + 实色描边，不用渐变/阴影：
             // 阴影与渐变会让整卡走离屏合成，滑动时出现整卡/按钮底色间歇丢失。
-            .background(
-                RoundedRectangle(cornerRadius: radius)
-                    .fill(Color.white)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: radius)
-                    .stroke(Color(hex: 0xEFEAF7), lineWidth: 1)
-            )
+            .solidBackground(color: .white, radius: radius,
+                             border: UIColor(hex: 0xCFC8E2), borderWidth: 1.5)
+    }
+}
+
+/// UIKit 实心底色层：SwiftUI Shape 填充在渐变/图片背景之上会整层丢失
+/// （20261239 卡片变透明、头像绿圆消失），改用 UIView 自身 layer 底色，
+/// 与按钮同理，不受该渲染问题影响。radius 传 999 表示胶囊。
+struct SolidBackground: UIViewRepresentable {
+    var color: UIColor
+    var radius: CGFloat
+    var border: UIColor? = nil
+    var borderWidth: CGFloat = 1.5
+
+    final class SolidView: UIView {
+        var radius: CGFloat = 0
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            layer.cornerRadius = radius >= 999 ? min(bounds.width, bounds.height) / 2 : radius
+        }
+    }
+
+    func makeUIView(context: Context) -> SolidView {
+        let v = SolidView()
+        v.isUserInteractionEnabled = false
+        v.clipsToBounds = true
+        return v
+    }
+
+    func updateUIView(_ v: SolidView, context: Context) {
+        v.backgroundColor = color
+        v.radius = radius
+        v.layer.borderWidth = border == nil ? 0 : borderWidth
+        v.layer.borderColor = border?.cgColor
+        v.setNeedsLayout()
     }
 }
 
 extension View {
+    func solidBackground(color: UIColor, radius: CGFloat,
+                         border: UIColor? = nil, borderWidth: CGFloat = 1.5) -> some View {
+        background(SolidBackground(color: color, radius: radius,
+                                   border: border, borderWidth: borderWidth))
+    }
+
     func glassCard(padding: CGFloat = 20, radius: CGFloat = Theme.radiusLg) -> some View {
         modifier(GlassCardModifier(padding: padding, radius: radius))
     }
@@ -442,6 +475,24 @@ struct SmallButton: View {
         case .plain: return Color(hex: 0xE9E9F0)
         }
     }
+    private var bgUI: UIColor {
+        switch kind {
+        case .on: return UIColor(hex: 0xDDF6E8)
+        case .off: return UIColor(hex: 0xFDE3E1)
+        case .admin: return UIColor(hex: 0xE2EBFD)
+        case .warn: return UIColor(hex: 0xFBEDD0)
+        case .member: return UIColor(hex: 0xEEF1F5)
+        }
+    }
+    private var borderUI: UIColor {
+        switch kind {
+        case .on: return UIColor(hex: 0x8FD8B4)
+        case .off: return UIColor(hex: 0xF3A9A4)
+        case .admin: return UIColor(hex: 0xA9C4F5)
+        case .warn: return UIColor(hex: 0xF0CD7E)
+        case .member: return UIColor(hex: 0xC4B8EC)
+        }
+    }
     private var border: Color {
         switch kind {
         case .plain: return Theme.accentLine
@@ -513,14 +564,10 @@ struct Field: View {
             .padding(.horizontal, 15)
             .frame(minHeight: minHeight)
             // 实色底，不叠材质模糊/阴影，避免滚动卡片内出现离屏合成层
-            .background(
-                RoundedRectangle(cornerRadius: 18)
-                    .fill(focused ? Theme.fieldFocusBg : Theme.fieldBg)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 18)
-                    .stroke(focused ? Theme.ink.opacity(0.35) : Color(hex: 0xE9E5F2), lineWidth: 1)
-            )
+            .solidBackground(color: focused ? UIColor(hex: 0xECE9F7) : UIColor(hex: 0xF1EFF6),
+                             radius: 18,
+                             border: focused ? UIColor(hex: 0x8E86AD) : UIColor(hex: 0xCFC8E2),
+                             borderWidth: 1.5)
             .focused($focused)
         }
     }
@@ -550,8 +597,7 @@ struct Badge: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
             .foregroundStyle(fg)
-            .background(Capsule().fill(bg))
-            .overlay(Capsule().stroke(border, lineWidth: 1))
+            .solidBackground(color: bgUI, radius: 999, border: borderUI, borderWidth: 1.5)
     }
 
     private var fg: Color {
@@ -592,8 +638,8 @@ struct ToastView: View {
             .foregroundStyle(Theme.textHi)
             .padding(.horizontal, 26)
             .padding(.vertical, 13)
-            .background(Capsule().fill(Color.white))
-            .overlay(Capsule().stroke(Color(hex: 0xEDEAF2), lineWidth: 1))
+            .solidBackground(color: .white, radius: 999,
+                             border: UIColor(hex: 0xCFC8E2), borderWidth: 1.5)
             .padding(.top, 12)
     }
 }

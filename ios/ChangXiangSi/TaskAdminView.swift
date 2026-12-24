@@ -52,7 +52,7 @@ struct TaskAdminView: View {
                                     .foregroundStyle(Theme.primary)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
-                                    .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xE8E6F2)))
+                                    .solidBackground(color: UIColor(hex: 0xE8E6F2), radius: 14, border: UIColor(hex: 0xCFC8E2), borderWidth: 1.5)
                             }
 
                             PrimaryButton(title: L("saveAll"), loading: savingAll) {

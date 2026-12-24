@@ -226,7 +226,7 @@ struct UsersView: View {
                                         Spacer()
                                     }
                                     .padding(12)
-                                    .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xF1EFF6)))
+                                    .solidBackground(color: UIColor(hex: 0xF1EFF6), radius: 14, border: UIColor(hex: 0xCFC8E2), borderWidth: 1.5)
                                 }
                             }
                         }

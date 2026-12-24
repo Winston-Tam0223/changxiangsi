@@ -100,24 +100,20 @@ struct HomeView: View {
                         .font(.system(size: 19, weight: .medium))
                         .foregroundStyle(Theme.textHi)
                         .frame(width: 48, height: 48)
-                        .background(Circle().fill(Color.white))
-                        .overlay(Circle().stroke(Color(hex: 0xEDEAF2), lineWidth: 1))
+                        .solidBackground(color: .white, radius: 999,
+                                         border: UIColor(hex: 0xCFC8E2), borderWidth: 1.5)
                 }
                 .buttonStyle(PressScale())
             }
 
             // 头像资料卡
             HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .fill(Color(hex: 0x12965C))
-                        .frame(width: 60, height: 60)
-                    Text(avatarText)
-                        .font(.system(size: 23, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-                .frame(width: 60, height: 60)
-                .fixedSize()
+                Text(avatarText)
+                    .font(.system(size: 23, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 60, height: 60)
+                    .solidBackground(color: UIColor(hex: 0x12965C), radius: 999)
+                    .fixedSize()
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(displayName)
