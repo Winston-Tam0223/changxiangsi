@@ -79,9 +79,9 @@ struct FloatingTabBar: View {
                         onRefresh?()
                         return
                     }
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.74)) {
-                        selection = item.tag
-                    }
+                    // 不用 withAnimation 切页：会让两个页面交叉淡入重叠；
+                    // 黑胶囊滑动动画由底栏自身的 animation(value:) 驱动。
+                    selection = item.tag
                 } label: {
                     VStack(spacing: 4) {
                         Image(systemName: item.icon)
@@ -113,7 +113,16 @@ struct FloatingTabBar: View {
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(Color.white))
         .overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).stroke(Color(hex: 0xEDEAF2), lineWidth: 1))
+        .animation(.spring(response: 0.4, dampingFraction: 0.74), value: selection)
         .padding(.horizontal, 16)
         .padding(.bottom, 10)
+        .padding(.top, 8)
+        .frame(maxWidth: .infinity)
+        // 底栏后方整条实色衬底：页面内容滑到底部时被衬底挡住，
+        // 不再从悬浮栏四周缝隙透出来与底栏重叠。
+        .background(
+            Color(hex: 0xF7E9EF)
+                .ignoresSafeArea(edges: .bottom)
+        )
     }
 }
