@@ -39,8 +39,9 @@
 let token = null;
 
 (async function init(){
-  token = await ensureToken();
-  if(!token) return;
+  token=getToken();
+  if(!token){gotoLogin();return;}
+  await(Promise.resolve());
   loadUser();
   loadTasks();
 })();
@@ -73,9 +74,14 @@ async function loadUser(){
 
 async function loadTasks(){
   try{
+    const  cached=JSON.parse(localStorage.getItem('cached_tasks')||'[]');
+    if(cached.length&&!tasks.length){tasks=cached;renderCards();}
+  }catch(e){}
+  try{
     const res = await authFetch('/api/tasks');
     if(!res.ok){ logout(); return; }
     tasks = await res.json();
+    try{  localStorage.setItem('cached_tasks',  JSON.stringify(tasks));  }catch(e){}
   }catch(e){
     document.getElementById('cards').innerHTML = '<div class="empty">⚠️ ' + t('errConn') + '</div>';
     return;
