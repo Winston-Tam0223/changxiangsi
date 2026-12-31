@@ -81,6 +81,7 @@ struct LoginLogsView: View {
                 }
                 .scrollIndicators(.hidden)
             }
+            .topFade()
             .navigationTitle(L("loginLogTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) {

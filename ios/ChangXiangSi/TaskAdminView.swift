@@ -66,6 +66,7 @@ struct TaskAdminView: View {
                     .padding(.bottom, 24)
                 }
             }
+            .topFade()
             .navigationTitle(L("adminPanel"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

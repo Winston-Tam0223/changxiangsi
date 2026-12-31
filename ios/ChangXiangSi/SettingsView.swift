@@ -64,6 +64,7 @@ struct SettingsView: View {
                     .padding(16)
                 }
             }
+            .topFade()
             .navigationTitle(L("settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

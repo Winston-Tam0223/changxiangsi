@@ -100,6 +100,45 @@ struct BottomFadeStrip: UIViewRepresentable {
     func updateUIView(_ uiView: FadeView, context: Context) {}
 }
 
+/// 顶部渐变过渡带：挂在带导航栏页面的内容顶部（导航栏下沿），
+/// UIKit 静态 CAGradientLayer，从导航栏底色不透明渐变到透明，
+/// 内容滑上去时慢慢淡掉，不再在栏下沿硬切一条直线。不挡触摸。
+struct TopFadeStrip: UIViewRepresentable {
+    final class FadeView: UIView {
+        override class var layerClass: AnyClass { CAGradientLayer.self }
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            // 与导航栏渐变图底部同色（App.swift navBarGradientImage 终点色）
+            let base = UIColor(red: 0.969, green: 0.863, blue: 0.922, alpha: 1)
+            let gradient = layer as! CAGradientLayer
+            gradient.colors = [
+                base.withAlphaComponent(1).cgColor,
+                base.withAlphaComponent(0.55).cgColor,
+                base.withAlphaComponent(0).cgColor
+            ]
+            gradient.locations = [0, 0.45, 1]
+            gradient.startPoint = CGPoint(x: 0.5, y: 0)
+            gradient.endPoint = CGPoint(x: 0.5, y: 1)
+        }
+        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    }
+
+    func makeUIView(context: Context) -> FadeView { FadeView() }
+    func updateUIView(_ uiView: FadeView, context: Context) {}
+}
+
+extension View {
+    /// 导航栏下沿渐变过渡（管理员后台/用户管理/登录日志/设置一致）
+    func topFade() -> some View {
+        overlay(alignment: .top) {
+            TopFadeStrip()
+                .frame(height: 44)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
 // MARK: - 悬浮白色玻璃底栏（图标在上、文字在下；选中黑色大胶囊）
 struct FloatingTabBar: View {
     let items: [TabItem]

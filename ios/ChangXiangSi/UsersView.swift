@@ -31,6 +31,7 @@ struct TextInputSheet: View {
                 }
                 .padding(16)
             }
+            .topFade()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button(L("cancel")) { dismiss() } } }
@@ -87,6 +88,7 @@ struct UsersView: View {
                     .padding(.bottom, 24)
                 }
             }
+            .topFade()
             .navigationTitle(L("userManage"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) {
@@ -237,6 +239,7 @@ struct UsersView: View {
                 }
                 .padding(16)
             }
+            .topFade()
             .navigationTitle(L("setVisibleTasks"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button(L("cancel")) { visibleTarget = nil } } }
