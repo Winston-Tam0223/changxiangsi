@@ -8,15 +8,20 @@ struct ChangXiangSiApp: App {
     @StateObject private var router = TabRouter()
 
     init() {
-        // 导航栏实色不透明、无模糊材质：毛玻璃盖在滚动内容上疑似参与
-        // 离屏合成导致滑动时卡片/按钮底色丢失，先改实色排除。
+        // 导航栏无模糊材质：毛玻璃盖在滚动内容上疑似参与离屏合成导致
+        // 滑动时卡片/按钮底色丢失。背景用静态预渲染渐变图（只画一次）：
+        // 顶部浅粉渐变到页面背景顶部的粉色，底部与背景自然衔接，
+        // 不再是实色横带硬切；所有带导航栏的页面一致生效。
+        let navGradient = Self.navBarGradientImage()
         let edgeAppearance = UINavigationBarAppearance()
         edgeAppearance.configureWithOpaqueBackground()
+        edgeAppearance.backgroundImage = navGradient
         edgeAppearance.backgroundColor = UIColor(hex: 0xF3E6EF)
         edgeAppearance.shadowColor = .clear
 
         let standardAppearance = UINavigationBarAppearance()
         standardAppearance.configureWithOpaqueBackground()
+        standardAppearance.backgroundImage = navGradient
         standardAppearance.backgroundColor = UIColor(hex: 0xF3E6EF)
         standardAppearance.shadowColor = .clear
 
@@ -28,6 +33,24 @@ struct ChangXiangSiApp: App {
         // 隐藏列表右侧滚动条
         UIScrollView.appearance().showsVerticalScrollIndicator = false
         UIScrollView.appearance().showsHorizontalScrollIndicator = false
+    }
+
+    /// 导航栏静态渐变图：浅粉 → 页面背景顶部粉色（与 BackgroundArt 顶部同色）
+    private static func navBarGradientImage() -> UIImage {
+        let size = CGSize(width: 4, height: 160)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { ctx in
+            let colors = [
+                UIColor(hex: 0xF3E6EF).cgColor,
+                UIColor(red: 0.969, green: 0.863, blue: 0.922, alpha: 1).cgColor
+            ] as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                         colors: colors, locations: [0, 1]) {
+                ctx.cgContext.drawLinearGradient(
+                    gradient, start: .zero,
+                    end: CGPoint(x: 0, y: size.height), options: [])
+            }
+        }
     }
 
     var body: some Scene {
