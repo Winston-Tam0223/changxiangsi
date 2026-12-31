@@ -52,6 +52,14 @@ struct MainTabView: View {
                 }
             }
             .background(Color.clear)
+            // 底部渐变过渡带：内容滑到底部时慢慢淡入底栏衬底色，不再硬切。
+            // 静态 CAGradientLayer（非 SwiftUI 渐变 Shape、不进滚动区），
+            // 不参与逐帧合成，避免重现滑动底色闪烁；不挡触摸。
+            .overlay(alignment: .bottom) {
+                BottomFadeStrip()
+                    .frame(height: 44)
+                    .allowsHitTesting(false)
+            }
             .tint(Theme.primary)
             .toolbar(.hidden, for: .tabBar)
             .onAppear { router.selected = 0 }
@@ -64,6 +72,32 @@ struct MainTabView: View {
             }
         }
     }
+}
+
+/// 底部渐变过渡带：UIKit 静态 CAGradientLayer，从透明渐变到与底栏衬底
+/// 相同的粉色（0xF7E9EF）不透明，与衬底无缝衔接。
+struct BottomFadeStrip: UIViewRepresentable {
+    final class FadeView: UIView {
+        override class var layerClass: AnyClass { CAGradientLayer.self }
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            let base = UIColor(hex: 0xF7E9EF)
+            let gradient = layer as! CAGradientLayer
+            gradient.colors = [
+                base.withAlphaComponent(0).cgColor,
+                base.withAlphaComponent(0.55).cgColor,
+                base.withAlphaComponent(1).cgColor
+            ]
+            gradient.locations = [0, 0.55, 1]
+            gradient.startPoint = CGPoint(x: 0.5, y: 0)
+            gradient.endPoint = CGPoint(x: 0.5, y: 1)
+        }
+        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    }
+
+    func makeUIView(context: Context) -> FadeView { FadeView() }
+    func updateUIView(_ uiView: FadeView, context: Context) {}
 }
 
 // MARK: - 悬浮白色玻璃底栏（图标在上、文字在下；选中黑色大胶囊）
