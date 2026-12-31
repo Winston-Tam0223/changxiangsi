@@ -37,6 +37,7 @@ struct MainTabView: View {
         ZStack {
             // 全局渐变铺底，覆盖底部安全区/悬浮栏周围，避免出现白色块
             AppBackground()
+            VStack(spacing: 0) {
             TabView(selection: $router.selected) {
                 HomeView()
                     .tag(0)
@@ -54,10 +55,12 @@ struct MainTabView: View {
             .tint(Theme.primary)
             .toolbar(.hidden, for: .tabBar)
             .onAppear { router.selected = 0 }
-            .safeAreaInset(edge: .bottom) {
-                FloatingTabBar(items: items, selection: $router.selected) {
-                    router.requestHomeRefresh()
-                }
+            .frame(maxHeight: .infinity)
+            // 底栏占布局空间而非悬浮叠加：各页 ScrollView 到底栏上方为止，
+            // 内容再也滑不进底栏下面（safeAreaInset 时滚动内容会钻进 inset 区）。
+            FloatingTabBar(items: items, selection: $router.selected) {
+                router.requestHomeRefresh()
+            }
             }
         }
     }

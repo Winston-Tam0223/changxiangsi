@@ -77,7 +77,7 @@ struct LoginLogsView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
-                    .padding(.bottom, 104)
+                    .padding(.bottom, 24)
                 }
                 .scrollIndicators(.hidden)
             }

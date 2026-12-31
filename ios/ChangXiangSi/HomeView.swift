@@ -5,7 +5,14 @@ struct HomeView: View {
     @EnvironmentObject var router: TabRouter
     @ObservedObject var lang = LanguageManager.shared
 
-    @State private var tasks: [TaskItem] = []
+    @State private var tasks: [TaskItem]
+
+    init() {
+        // 上次任务先行显示，后台请求回来再替换，首屏不再空白转圈
+        let cached = UserDefaults.standard.data(forKey: "sb_cached_tasks")
+            .flatMap { try? JSONDecoder().decode([TaskItem].self, from: $0) } ?? []
+        _tasks = State(initialValue: cached)
+    }
     @State private var loading = false
     /// 进行中的加载任务：下拉/底部按钮/切 Tab 同时触发时合并为同一个请求，避免并发超时
     @State private var loadTask: Task<Bool, Never>?
@@ -36,7 +43,7 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
-                    .padding(.bottom, 104)
+                    .padding(.bottom, 24)
                 }
                 .refreshable { await manualRefresh() }
             }
@@ -181,7 +188,11 @@ struct HomeView: View {
                 loadTask = nil
             }
             do {
-                tasks = try await APIClient.shared.request("/api/tasks")
+                let fresh: [TaskItem] = try await APIClient.shared.request("/api/tasks", timeout: 15)
+                tasks = fresh
+                if let data = try? JSONEncoder().encode(fresh) {
+                    UserDefaults.standard.set(data, forKey: "sb_cached_tasks")
+                }
                 return true
             } catch is CancellationError {
                 return false

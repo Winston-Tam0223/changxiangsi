@@ -12,7 +12,7 @@ struct LoginResponse: Decodable {
     }
 }
 
-struct UserInfo: Decodable, Identifiable, Equatable {
+struct UserInfo: Codable, Identifiable, Equatable {
     var id: String { email }
     let email: String
     let name: String?
@@ -21,7 +21,7 @@ struct UserInfo: Decodable, Identifiable, Equatable {
 }
 
 // MARK: - 任务
-struct TaskItem: Decodable, Identifiable, Equatable {
+struct TaskItem: Codable, Identifiable, Equatable {
     let id: Int?
     let name: String
     let targetBeijingTime: String?
